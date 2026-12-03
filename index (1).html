@@ -1,0 +1,2772 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>সালাম এন্টারপ্রাইজ টরকী বন্দর, গৌরনদী, বরিশাল</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Leaflet CSS & JS for Interactive Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet MarkerCluster for Clean Grouping on Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <!-- Font Awesome & Google Fonts (Hind Siliguri + Inter) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Inter', sans-serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .custom-div-icon {
+            background: transparent;
+            border: none;
+        }
+        .leaflet-popup-content-wrapper {
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+            font-family: 'Hind Siliguri', 'Inter', sans-serif;
+        }
+        .leaflet-popup-content {
+            margin: 12px 14px;
+        }
+        /* ---- Dark mode (invert-based) ---- */
+        html.dark body { background: #0f172a; }
+        html.dark #listSection, html.dark #mapLegend, html.dark #pinEditPanel, html.dark #menuDropdown,
+        html.dark #addShopModal > div, html.dark #editShopModal > div, html.dark #reviewModal > div,
+        html.dark #duesModal > div, html.dark #ordersModal > div,
+        html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip {
+            filter: invert(92%) hue-rotate(180deg);
+        }
+        html.dark .leaflet-tile-pane { filter: invert(92%) hue-rotate(180deg) brightness(0.9) contrast(0.95); }
+        html.dark #mapSection, html.dark #map { background: #1e293b; }
+        /* ---- Print / PDF ---- */
+        #printArea { display: none; }
+        #printArea h1 { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+        #printArea p { font-size: 12px; color: #444; margin-bottom: 8px; }
+        #printArea table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        #printArea th, #printArea td { border: 1px solid #999; padding: 3px 5px; text-align: left; vertical-align: top; }
+        #printArea th { background: #e5e7eb; }
+        @media print {
+            html, body { height: auto !important; overflow: visible !important; display: block !important; background: #fff !important; }
+            body > *:not(#printArea) { display: none !important; }
+            #printArea { display: block !important; padding: 8px; }
+            tr { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen flex flex-col overflow-hidden">
+
+    <!-- Top Brand Header -->
+    <header class="bg-gradient-to-r from-emerald-800 via-teal-700 to-emerald-700 text-white shadow-md z-30 shrink-0">
+        <div class="max-w-full mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shadow-inner shrink-0">
+                    <i class="fa-solid fa-store text-amber-300 text-lg sm:text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-bold leading-tight tracking-tight text-white">
+                        সালাম এন্টারপ্রাইজ
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-emerald-100 flex items-center gap-1.5">
+                        <i class="fa-solid fa-location-dot text-amber-300"></i>
+                        <span>টরকী বন্দর, গৌরনদী, বরিশাল</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Stats & Mobile View Toggle -->
+            <div class="flex items-center gap-2">
+                <button onclick="openAddShopModal()" class="bg-white hover:bg-emerald-50 text-emerald-800 font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm shadow flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>নতুন দোকান</span>
+                </button>
+
+                <!-- Tools Menu -->
+                <div id="menuWrap" class="relative">
+                    <button onclick="toggleMenu(event)" title="মেনু" class="relative bg-white/15 hover:bg-white/25 border border-white/20 text-white w-9 h-9 rounded-xl flex items-center justify-center transition">
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                        <span id="menuDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-emerald-800"></span>
+                    </button>
+                    <div id="menuDropdown" class="hidden absolute right-0 top-full mt-2 w-72 max-w-[85vw] bg-white text-slate-800 rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50">
+                        <button onclick="menuAction('backup')" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-50 flex items-start gap-3">
+                            <i class="fa-solid fa-cloud-arrow-down w-4 mt-1 text-emerald-600"></i>
+                            <span>ডেটা ব্যাকআপ ডাউনলোড<span id="menuBackupInfo" class="block text-[10px] text-slate-400"></span></span>
+                        </button>
+                        <button onclick="menuAction('restore')" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-3">
+                            <i class="fa-solid fa-cloud-arrow-up w-4 text-sky-600"></i><span>ব্যাকআপ ফাইল থেকে রিস্টোর</span>
+                        </button>
+                        <div class="my-1 border-t border-slate-100"></div>
+                        <button onclick="menuAction('csv')" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-3">
+                            <i class="fa-solid fa-file-excel w-4 text-green-600"></i><span>এক্সেল (CSV) ডাউনলোড <span class="text-[10px] text-slate-400">(দেখানো তালিকা)</span></span>
+                        </button>
+                        <button onclick="menuAction('print')" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-3">
+                            <i class="fa-solid fa-file-pdf w-4 text-red-500"></i><span>প্রিন্ট / PDF <span class="text-[10px] text-slate-400">(দেখানো তালিকা)</span></span>
+                        </button>
+                        <div class="my-1 border-t border-slate-100"></div>
+                        <button onclick="menuAction('dark')" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-3">
+                            <i id="menuDarkIcon" class="fa-solid fa-moon w-4 text-indigo-500"></i><span id="menuDarkText">ডার্ক মোড চালু করুন</span>
+                        </button>
+                        <button onclick="menuAction('wa')" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-3">
+                            <i class="fa-brands fa-whatsapp w-4 text-green-500"></i><span>হোয়াটসঅ্যাপ মেসেজ বদলান</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-white/15 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-white/20 text-xs sm:text-sm font-semibold flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+                    <span>মোট দোকান: <strong id="totalShopCount" class="text-amber-300">0</strong> টি</span>
+                </div>
+                
+                <!-- Mobile Map/List Toggle -->
+                <button id="mobileViewToggle" onclick="toggleMobileView()" class="md:hidden bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-3 py-1.5 rounded-xl text-xs shadow flex items-center gap-1.5 transition">
+                    <i id="mobileToggleIcon" class="fa-solid fa-map-location-dot"></i>
+                    <span id="mobileToggleText">ম্যাপ দেখুন</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+
+        <!-- Left Sidebar: Search, Route Filter & Serialized Shop Directory -->
+        <section id="listSection" class="w-full md:w-[430px] lg:w-[470px] bg-white border-r border-slate-200 flex flex-col h-full z-20 shrink-0">
+            
+            <!-- Filter & Search Controls -->
+            <div class="p-3 bg-slate-50/90 border-b border-slate-200 space-y-2.5 shrink-0">
+                <!-- Search Input -->
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="searchInput" placeholder="দোকানের নাম, মালিক, ফোন বা এলাকা খুঁজুন..." 
+                        class="w-full pl-9 pr-9 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 shadow-sm transition">
+                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Route / Address Serial Filter Dropdown & Quick Sort -->
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-route absolute left-3 top-1/2 -translate-y-1/2 text-emerald-600 text-xs"></i>
+                        <select id="areaFilter" class="w-full pl-8 pr-8 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm cursor-pointer">
+                            <option value="ALL">সকল ঠিকানা / রুট (সিরিয়াল অনুযায়ী)</option>
+                        </select>
+                    </div>
+                    <button onclick="resetAllFilters()" title="রিসেট ফিল্টার" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-semibold transition flex items-center gap-1 shrink-0">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>রিসেট</span>
+                    </button>
+                </div>
+
+                <!-- Route Filter (আজকের রুট) -->
+                <div class="relative">
+                    <i class="fa-solid fa-truck-fast absolute left-3 top-1/2 -translate-y-1/2 text-amber-600 text-xs"></i>
+                    <select id="routeFilter" class="w-full pl-8 pr-8 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm cursor-pointer">
+                        <option value="ALL">সকল রুট</option>
+                    </select>
+                </div>
+
+                <!-- Quick Filter Chips -->
+                <div id="quickChips" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                    <button id="chip-all" onclick="setQuick('all')">সব</button>
+                    <button id="chip-notvisited" onclick="setQuick('notvisited')">আজ যাওয়া হয়নি</button>
+                    <button id="chip-due" onclick="setQuick('due')">বাকি আছে</button>
+                    <button id="chip-orders" onclick="setQuick('orders')">অর্ডার পেন্ডিং</button>
+                    <button id="chip-near" onclick="toggleNear()"><i class="fa-solid fa-location-crosshairs mr-1"></i>কাছের</button>
+                </div>
+
+                <!-- Active Route Summary Bar -->
+                <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 px-1">
+                    <span id="showingCountText">দেখানো হচ্ছে: সব দোকান</span>
+                    <span id="summaryRight" class="text-red-600 font-bold"></span>
+                </div>
+            </div>
+
+            <!-- Serialized Shop List Container -->
+            <div id="shopListContainer" class="flex-1 overflow-y-auto p-3 space-y-3 bg-slate-50/50">
+                <!-- Shops grouped by address/route will be rendered here -->
+            </div>
+        </section>
+
+        <!-- Right Panel: Interactive Map -->
+        <section id="mapSection" class="hidden md:block flex-1 h-full relative bg-slate-200 z-10">
+            <div id="map" class="w-full h-full"></div>
+
+            <!-- Pin Edit Panel (পিন ঠিক করার প্যানেল) -->
+            <div id="pinEditPanel" class="hidden absolute top-3 left-3 right-14 sm:right-auto sm:w-[360px] bg-white rounded-2xl shadow-xl border-2 border-red-300 p-3 z-[1000]">
+                <div class="flex items-start gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p id="pinEditTitle" class="text-xs sm:text-sm font-bold text-slate-800 truncate"></p>
+                        <p class="text-[11px] text-slate-500">লাল পিনটি টেনে সঠিক জায়গায় বসান, অথবা ম্যাপে ট্যাপ করুন</p>
+                        <p id="pinEditCoords" class="text-[10px] font-mono text-slate-400 mt-0.5"></p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 mt-2.5">
+                    <button id="pinGpsBtn" onclick="pinUseGPS()" class="px-2 py-2 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition disabled:opacity-60">
+                        <i class="fa-solid fa-crosshairs"></i><span>বর্তমান GPS</span>
+                    </button>
+                    <button onclick="pinSave()" class="px-2 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+                        <i class="fa-solid fa-floppy-disk"></i><span>লোকেশন সেভ করুন</span>
+                    </button>
+                </div>
+                <button onclick="pinCancel()" class="w-full mt-2 text-xs text-slate-500 hover:text-slate-800 font-semibold">বাতিল</button>
+            </div>
+
+            <!-- Map Floating Legend / Info Card -->
+            <div id="mapLegend" class="absolute bottom-4 left-4 right-4 sm:right-auto bg-white/95 backdrop-blur-md p-3 rounded-2xl shadow-lg border border-slate-200 z-[1000] max-w-sm">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-map-pin"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">গৌরনদী, আগৈলঝাড়া ও টরকী অঞ্চল</p>
+                            <p class="text-[11px] text-slate-500">তালিকার দোকানে ক্লিক করলে ম্যাপে পিন জুম হবে</p>
+                        </div>
+                    </div>
+                    <button onclick="fitAllMarkers()" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition shrink-0">
+                        সব দেখুন
+                    </button>
+                </div>
+                <div class="flex items-center gap-4 mt-2 pt-2 border-t border-slate-100 text-[11px] text-slate-600">
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>আনুমানিক লোকেশন</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>ভেরিফায়েড পিন</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Add Shop Modal -->
+    <div id="addShopModal" class="hidden fixed inset-0 z-[3000] bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" onclick="if(event.target===this) closeAddShopModal()">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="sticky top-0 bg-white px-4 pt-4 pb-3 border-b border-slate-100 flex items-center justify-between z-10">
+                <h2 class="text-base font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-store text-emerald-600"></i> নতুন দোকান যোগ করুন</h2>
+                <button onclick="closeAddShopModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 space-y-3">
+                <div>
+                    <label class="text-xs font-semibold text-slate-600">দোকানের নাম <span class="text-red-500">*</span></label>
+                    <input id="ns_name" type="text" maxlength="80" placeholder="যেমন: রহিম স্টোর" class="mt-1 w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-600">মালিকের নাম</label>
+                    <input id="ns_owner" type="text" maxlength="80" placeholder="মালিকের নাম" class="mt-1 w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-600">ফোন নাম্বার <span class="text-red-500">*</span></label>
+                    <input id="ns_phone" type="tel" inputmode="tel" maxlength="20" placeholder="01XXXXXXXXX" class="mt-1 w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-600">এলাকা / ঠিকানা <span class="text-red-500">*</span></label>
+                    <input id="ns_area" list="areaList" type="text" maxlength="60" placeholder="তালিকা থেকে বাছুন বা নতুন এলাকা লিখুন" class="mt-1 w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <datalist id="areaList"></datalist>
+                    <p class="text-[11px] text-slate-400 mt-1">দোকান এলাকার সিরিয়াল অনুযায়ী তালিকায় বসবে।</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                    <p class="text-xs font-semibold text-slate-600 mb-1">ম্যাপের লোকেশন</p>
+                    <p id="ns_locStatus" class="text-xs text-slate-500"></p>
+                    <div class="grid grid-cols-2 gap-2 mt-2.5">
+                        <button onclick="newShopPickOnMap()" class="px-2 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-solid fa-location-dot"></i><span>ম্যাপে পিন বসান</span>
+                        </button>
+                        <button id="ns_gpsBtn" onclick="newShopUseGPS()" class="px-2 py-2 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition disabled:opacity-60">
+                            <i class="fa-solid fa-crosshairs"></i><span>বর্তমান GPS</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="sticky bottom-0 bg-white px-4 py-3 border-t border-slate-100 flex gap-2">
+                <button onclick="closeAddShopModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold">বাতিল</button>
+                <button onclick="submitNewShop()" class="flex-1 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold shadow-sm flex items-center justify-center gap-2"><i class="fa-solid fa-plus"></i> দোকান যোগ করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Modal -->
+    <div id="reviewModal" class="hidden fixed inset-0 z-[3000] bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" onclick="if(event.target===this) closeReviewModal()">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col">
+            <div class="px-4 pt-4 pb-3 border-b border-slate-100 flex items-start justify-between gap-2 shrink-0">
+                <div class="min-w-0">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-comment-dots text-amber-500"></i> দোকান রিভিউ</h2>
+                    <p id="rv_shopName" class="text-xs text-slate-500 truncate mt-0.5"></p>
+                </div>
+                <button onclick="closeReviewModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 shrink-0"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4 space-y-3">
+                <div id="rv_list" class="space-y-2.5"></div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2.5">
+                    <p class="text-xs font-semibold text-slate-600">নতুন রিভিউ লিখুন</p>
+                    <div id="rv_tags" class="flex flex-wrap gap-1.5"></div>
+                    <textarea id="rv_text" rows="3" maxlength="400" placeholder="মালিকের ব্যবহার, লেনদেন বা অর্ডার দিয়ে মাল না রাখার বিষয়ে লিখুন..." class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white"></textarea>
+                    <p class="text-[11px] text-slate-500"><i class="fa-regular fa-clock mr-1"></i>রিভিউ ৩০ দিন পর নিজে থেকেই মুছে যাবে।</p>
+                    <button onclick="addReview()" class="w-full px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-bold shadow-sm flex items-center justify-center gap-2"><i class="fa-solid fa-paper-plane"></i> রিভিউ সেভ করুন</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Shop Modal -->
+    <div id="editShopModal" class="hidden fixed inset-0 z-[3000] bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" onclick="if(event.target===this) closeEditShopModal()">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="sticky top-0 bg-white px-4 pt-4 pb-3 border-b border-slate-100 flex items-center justify-between z-10">
+                <h2 class="text-base font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-slate-600"></i> দোকানের তথ্য এডিট</h2>
+                <button onclick="closeEditShopModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 space-y-3">
+                <div>
+                    <label class="text-xs font-semibold text-slate-600">দোকানের নাম <span class="text-red-500">*</span></label>
+                    <input id="es_name" type="text" maxlength="80" class="mt-1 w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-600">মালিকের নাম</label>
+                    <input id="es_owner" type="text" maxlength="80" class="mt-1 w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-600">ফোন নাম্বার <span class="text-red-500">*</span></label>
+                    <input id="es_phone" type="tel" inputmode="tel" maxlength="20" class="mt-1 w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-600">এলাকা / ঠিকানা <span class="text-red-500">*</span></label>
+                    <input id="es_area" list="areaList" type="text" maxlength="60" class="mt-1 w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                    <button id="es_reset" onclick="resetShopEdit()" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 underline">মূল তথ্যে ফিরুন</button>
+                    <button id="es_delete" onclick="deleteFromEdit()" class="hidden text-xs font-semibold text-red-500 hover:text-red-700"><i class="fa-regular fa-trash-can mr-1"></i>এই দোকান মুছুন</button>
+                </div>
+            </div>
+            <div class="sticky bottom-0 bg-white px-4 py-3 border-t border-slate-100 flex gap-2">
+                <button onclick="closeEditShopModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold">বাতিল</button>
+                <button onclick="saveShopEdit()" class="flex-1 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold shadow-sm flex items-center justify-center gap-2"><i class="fa-solid fa-floppy-disk"></i> সেভ করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dues Modal -->
+    <div id="duesModal" class="hidden fixed inset-0 z-[3000] bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" onclick="if(event.target===this) closeDuesModal()">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col">
+            <div class="px-4 pt-4 pb-3 border-b border-slate-100 flex items-start justify-between gap-2 shrink-0">
+                <div class="min-w-0">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-wallet text-red-500"></i> বাকি / পাওনার হিসাব</h2>
+                    <p id="dv_shopName" class="text-xs text-slate-500 truncate mt-0.5"></p>
+                </div>
+                <button onclick="closeDuesModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 shrink-0"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4 space-y-3">
+                <div id="dv_balance" class="rounded-2xl p-4 text-center"></div>
+                <div id="dv_actions" class="flex gap-2"></div>
+                <div id="dv_list" class="space-y-2"></div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2.5">
+                    <p class="text-xs font-semibold text-slate-600">নতুন এন্ট্রি</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="dv_t_baki" onclick="setDuesType('baki')"></button>
+                        <button id="dv_t_joma" onclick="setDuesType('joma')"></button>
+                    </div>
+                    <input id="dv_amount" type="text" inputmode="decimal" placeholder="টাকার পরিমাণ" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+                    <input id="dv_note" type="text" maxlength="120" placeholder="নোট (ঐচ্ছিক) — যেমন: ২ কার্টন সাবান" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+                    <button onclick="addDueEntry()" class="w-full px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold shadow-sm flex items-center justify-center gap-2"><i class="fa-solid fa-plus"></i> এন্ট্রি সেভ করুন</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orders Modal -->
+    <div id="ordersModal" class="hidden fixed inset-0 z-[3000] bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" onclick="if(event.target===this) closeOrdersModal()">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col">
+            <div class="px-4 pt-4 pb-3 border-b border-slate-100 flex items-start justify-between gap-2 shrink-0">
+                <div class="min-w-0">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-boxes-stacked text-violet-500"></i> অর্ডার নোট</h2>
+                    <p id="od_shopName" class="text-xs text-slate-500 truncate mt-0.5"></p>
+                </div>
+                <button onclick="closeOrdersModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 shrink-0"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4 space-y-3">
+                <div id="od_list" class="space-y-2"></div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2.5">
+                    <p class="text-xs font-semibold text-slate-600">কী মাল চেয়েছে?</p>
+                    <input id="od_text" type="text" maxlength="160" placeholder="যেমন: ২ কার্টন সাবান, ১০ কেজি চিনি" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 bg-white">
+                    <button onclick="addOrder()" class="w-full px-4 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-sm font-bold shadow-sm flex items-center justify-center gap-2"><i class="fa-solid fa-plus"></i> অর্ডার যোগ করুন</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restoreFromFile(event)">
+    <div id="printArea"></div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-300 z-[4000]">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMessage">কপি হয়েছে!</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. RAW DATA FROM YOUR PROVIDED FILE
+        // ==========================================
+        const rawTSVData = `Name	Given Name	Family Name	Organization Name	Phone 1 - Type	Phone 1 - Value	Address 1 - Type	Address 1 - Formatted	Notes
+Kholil Store			Kholil Store	Mobile	+8801722559829	Work	Rajarpur; Chadshi	মালিক: Kholil Rahman; রুট: Chadshi; বিভাগ: Barishal
+Jamal Store			Jamal Store	Mobile	+8801319950857	Work	Rajarpur; Chadshi	মালিক: Jamal; রুট: Chadshi; বিভাগ: Barishal
+Mamun Store			Mamun Store	Mobile	+8801732335476	Work	Rajarpur; Chadshi	মালিক: Mamun Kazi; রুট: Chadshi; বিভাগ: Barishal
+Kazi Mehedi Store			Kazi Mehedi Store	Mobile	+8801732127226	Work	Rajarpur; Chadshi	মালিক: Mehedi Kabi; রুট: Chadshi; বিভাগ: Barishal
+Pannu Store			Pannu Store	Mobile	+8801772987950	Work	Rajarpur; Chadshi	মালিক: Pannu; রুট: Chadshi; বিভাগ: Barishal
+Arif Store			Arif Store	Mobile	+8801927417728	Work	Rajarpur; Chadshi	মালিক: Arif; রুট: Chadshi; বিভাগ: Barishal
+Shihab Store			Shihab Store	Mobile	+8801873403052	Work	Moktar Bazar; Chadshi	মালিক: Mohiuddin; রুট: Chadshi; বিভাগ: Barishal
+Nizam Store			Nizam Store	Mobile	+8801834964257	Work	Moktar Bazar; Chadshi	মালিক: Nizam Uddin; রুট: Chadshi; বিভাগ: Barishal
+Kobir Store			Kobir Store	Mobile	+8801710247401	Work	Moktar Bazar; Chadshi	মালিক: Kobir Shikder; রুট: Chadshi; বিভাগ: Barishal
+Liton Store			Liton Store	Mobile	+8801918171119	Work	Moktar Bazar; Chadshi	মালিক: Liton; রুট: Chadshi; বিভাগ: Barishal
+Robiul Store			Robiul Store	Mobile	+8801731408063	Work	Moktar Bazar; Chadshi	মালিক: Robiul; রুট: Chadshi; বিভাগ: Barishal
+Kazi Store			Kazi Store	Mobile	+8801795206247	Work	Moktar Bazar; Chadshi	মালিক: Mostofa Kazi; রুট: Chadshi; বিভাগ: Barishal
+Samim V.. Store			Samim V.. Store	Mobile	+8801753624746	Work	Moktar Bazar; Chadshi	মালিক: Samim; রুট: Chadshi; বিভাগ: Barishal
+Dulal Store			Dulal Store	Mobile	+8801798131277	Work	Changutia; Chadshi	মালিক: Sayed; রুট: Chadshi; বিভাগ: Barishal
+Mohiuddin Store			Mohiuddin Store	Mobile	+8801720353003	Work	Changutia; Chadshi	মালিক: Mohiuddin; রুট: Chadshi; বিভাগ: Barishal
+Rofik Store			Rofik Store	Mobile	+8801735787087	Work	Changutia; Chadshi	মালিক: Rofik; রুট: Chadshi; বিভাগ: Barishal
+Eliyas Store			Eliyas Store	Mobile	+8801716292210	Work	Changutia; Chadshi	মালিক: Eliyas; রুট: Chadshi; বিভাগ: Barishal
+Talukder Store			Talukder Store	Mobile	+8801755909065	Work	Changutia; Chadshi	মালিক: Saiful Talukder; রুট: Chadshi; বিভাগ: Barishal
+Taosan Store			Taosan Store	Mobile	+8801303832435	Work	Changutia; Chadshi	মালিক: Sakib; রুট: Chadshi; বিভাগ: Barishal
+kamal store			kamal store	Mobile	+8801732127390	Work	basail bazar; Chadshi	মালিক: kamal; রুট: Chadshi; বিভাগ: Barishal
+Rahomotulla Store			Rahomotulla Store	Mobile	+8801710625038	Work	basail bazar; Chadshi	মালিক: Md. Rahomotulla; রুট: Chadshi; বিভাগ: Barishal
+Vai Vai Store			Vai Vai Store	Mobile	+8801836713309	Work	basail bazar; Chadshi	মালিক: Sumon; রুট: Chadshi; বিভাগ: Barishal
+Safik Store			Safik Store	Mobile	+8801712572602	Work	basail bazar; Chadshi	মালিক: Hayder; রুট: Chadshi; বিভাগ: Barishal
+Master Vision			Master Vision	Mobile	+8801733290156	Work	basail bazar; Chadshi	মালিক: Jakir; রুট: Chadshi; বিভাগ: Barishal
+Faijan Store			Faijan Store	Mobile	+8801795207596	Work	basail bazar; Chadshi	মালিক: Faisan; রুট: Chadshi; বিভাগ: Barishal
+Al Modina Store			Al Modina Store	Mobile	+8801783388020	Work	basail bazar; Chadshi	মালিক: Ali Hossain; রুট: Chadshi; বিভাগ: Barishal
+Sayem Telecom			Sayem Telecom	Mobile	+8801735008299	Work	basail bazar; Chadshi	মালিক: Kamrul; রুট: Chadshi; বিভাগ: Barishal
+Jui Store			Jui Store	Mobile	+8801917055146	Work	Razihar Bazar; Chadshi	মালিক: Jasim; রুট: Chadshi; বিভাগ: Barishal
+Siyan Store			Siyan Store	Mobile	+8801768674006	Work	Razihar Bazar; Chadshi	মালিক: Khokon; রুট: Chadshi; বিভাগ: Barishal
+E.B.C.  V. Store			E.B.C.  V. Store	Mobile	+8801883511813	Work	Razihar Bazar; Chadshi	মালিক: Kamrul; রুট: Chadshi; বিভাগ: Barishal
+Halder Store			Halder Store	Mobile	+8801782213041	Work	Razihar Bazar; Chadshi	মালিক: Lobendro; রুট: Chadshi; বিভাগ: Barishal
+Sarder Store			Sarder Store	Mobile	+8801778039126	Work	Razihar Bazar; Chadshi	মালিক: Sakib; রুট: Chadshi; বিভাগ: Barishal
+Nitai Store			Nitai Store	Mobile	+8801728368075	Work	Razihar Bazar; Chadshi	মালিক: Nitai; রুট: Chadshi; বিভাগ: Barishal
+Sarder Store			Sarder Store	Mobile	+8801728101062	Work	Razihar Bazar; Chadshi	মালিক: Emon; রুট: Chadshi; বিভাগ: Barishal
+Shak Store			Shak Store	Mobile	+8801716609105	Work	Rangta; Chadshi	মালিক: Ruhul; রুট: Chadshi; বিভাগ: Barishal
+Nirob Nijhum Store			Nirob Nijhum Store	Mobile	+8801316670136	Work	Rangta; Chadshi	মালিক: Nur Alom; রুট: Chadshi; বিভাগ: Barishal
+Shikder Store;  Siraj Store			Shikder Store;  Siraj Store	Mobile	+8801745152939	Work	Chadshi	মালিক: Siraj Shikder; রুট: Chadshi; বিভাগ: Barishal
+Sorif Store			Sorif Store	Mobile	+8801718510619	Work	Chadshi	মালিক: Sorif; রুট: Chadshi; বিভাগ: Barishal
+Howlader Enterprice			Howlader Enterprice	Mobile	+8801701796944	Work	Chadshi	মালিক: Echanur; রুট: Chadshi; বিভাগ: Barishal
+Fardin Store			Fardin Store	Mobile	+8801714892335	Work	Chadshi	মালিক: Kawser; রুট: Chadshi; বিভাগ: Barishal
+Sofik Store			Sofik Store	Mobile	+8801717503730	Work	Chadshi	মালিক: Sofik; রুট: Chadshi; বিভাগ: Barishal
+Howlader Store			Howlader Store	Mobile	+8801762606479	Work	Chadshi	মালিক: Babul Howlader; রুট: Chadshi; বিভাগ: Barishal
+Kazi Store			Kazi Store	Mobile	+8801770774849	Work	Chadshi; Barakar Dokan; Gournadi Bas Stand	মালিক: Rezaul Kazi; Rejaul Kaji; রুট: Chadshi; Gournadi Bas Stand; বিভাগ: Barishal
+Bismilla Store			Bismilla Store	Mobile	+8801712890467	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Munna; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Maa Store			Maa Store	Mobile	+8801745055826	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Tapon Das; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Goutam Store			Goutam Store	Mobile	+8801838115041	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Goutam; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Harun Store			Harun Store	Mobile	+8801721690570	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Harun Sarder; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Mostofa Store			Mostofa Store	Mobile	+8801779196098	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Mostofa Kazi; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Turan Store			Turan Store	Mobile	+8801989699118	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Turan; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Dulal Store			Dulal Store	Mobile	+8801920195646	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Dulal; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Sumon Store			Sumon Store	Mobile	+8801717781312	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Sumon Siakder; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Jakir Store			Jakir Store	Mobile	+8801712308999	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Jakir; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Matubbar Hotel			Matubbar Hotel	Mobile	+8801759269112	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: A. Rosid; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Bismilla Mistanno Vander			Bismilla Mistanno Vander	Mobile	+8801915682724	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Ali Uddin; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Charukaru Store			Charukaru Store	Mobile	+8801717754417	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Deloyer; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Saha Mistnno Vander			Saha Mistnno Vander	Mobile	+8801715576337	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Chittoranjon; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Saha Store			Saha Store	Mobile	+8801732029412	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Moron Saha; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Ma Moni Store			Ma Moni Store	Mobile	+8801300253392	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Nayan Saha; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Sinha Mini Chaining			Sinha Mini Chaining	Mobile	+8801703044583	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Sajib; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Bonolata V.. Store			Bonolata V.. Store	Mobile	+8801812232423	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: kamrul; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Shikder Store			Shikder Store	Mobile	+8801887161446	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Ripon; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Al Modina Store			Al Modina Store	Mobile	+8801744752828	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Sahaddat; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Vai Vai V.. Store			Vai Vai V.. Store	Mobile	+8801875706142	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Abu Taleb; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Sapnil Store			Sapnil Store	Mobile	+8801728253101	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Taposh; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Tarim Store			Tarim Store	Mobile	+8801317386561	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Nobab; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Babul Store			Babul Store	Mobile	+8801751721922	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Sifat; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Rofik Store			Rofik Store	Mobile	+8801921040003	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Rofik; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+nachir v.. Store			nachir v.. Store	Mobile	+8801719964326	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: nachir; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+shritiya laibare			shritiya laibare	Mobile	+8801716080799	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: abdul baten; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Bismilla Bekars			Bismilla Bekars	Mobile	+8801829692464	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Lokman; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Khan Store			Khan Store	Mobile	+8801735343081	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Masud Khan; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Jibon Store			Jibon Store	Mobile	+8801715851545	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Jibon; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Sarder Enterprice			Sarder Enterprice	Mobile	+8801712934224	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Jamal; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Akbor Enterprice			Akbor Enterprice	Mobile	+8801710894609	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Akbor; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Sorif Point Store			Sorif Point Store	Mobile	+8801716124721	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Tutul; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Sufia Drag House			Sufia Drag House	Mobile	+8801712175746	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Anamul; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Shaj Cos…			Shaj Cos…	Mobile	+8801716756096	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Anoyar; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+kamal store			kamal store	Mobile	+8801924263703	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Kamal; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Nur V.. Store			Nur V.. Store	Mobile	+8801723255949	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Habib; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Pailot Stoshonary			Pailot Stoshonary	Mobile	+8801829583556	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Sabuj; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Amar Bazar Store			Amar Bazar Store	Mobile	+8801709209208	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Sajol; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Mahabub Store			Mahabub Store	Mobile	+8801736609810	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Mahabub; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Hawlader Store			Hawlader Store	Mobile	+8801621605863	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Jahidul; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Jamal Store			Jamal Store	Mobile	+8801757535436	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Jamal; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Sumon V.. Store			Sumon V.. Store	Mobile	+8801710965008	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Sumon; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Sarder Store			Sarder Store	Mobile	+8801748619370	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: A. Rosid; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Arif Medicine Cornar			Arif Medicine Cornar	Mobile	+8801855697892	Work	Gournadi Stand; Gournadi Bas Stand	মালিক: Arif; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Achahak Store			Achahak Store	Mobile	+8801811949295	Work	Molla Bari; Gournadi Bas Stand	মালিক: Achahak; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Sohidul Store			Sohidul Store	Mobile	+8801813914962	Work	Molla Bari; Gournadi Bas Stand	মালিক: Sohidul Khan; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Vai Vai Store			Vai Vai Store	Mobile	+8801731969464	Work	Molla Bari; Gournadi Bas Stand	মালিক: Soyad Jahid; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Kabil Store			Kabil Store	Mobile	+8801829316287	Work	Molla Bari; Gournadi Bas Stand	মালিক: Kabil Khan; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Abdulla Farmechi			Abdulla Farmechi	Mobile	+8801716841414	Work	Molla Bari; Gournadi Bas Stand	মালিক: Sujon; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Nayan Store			Nayan Store	Mobile	+8801874884904	Work	Molla Bari; Gournadi Bas Stand	মালিক: Nayan; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Howlader Store			Howlader Store	Mobile	+8801634640973	Work	Molla Bari; Gournadi Bas Stand	মালিক: Mamun Howlader; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Sayad Store			Sayad Store	Mobile	+8801862056032	Work	Molla Bari; Gournadi Bas Stand	মালিক: Sayad Sagor; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Vai Vai Store			Vai Vai Store	Mobile	+8801856629404	Work	Molla Bari; Gournadi Bas Stand	মালিক: Deloyer; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Rifat Store			Rifat Store	Mobile	+8801851063387	Work	Molla Bari; Gournadi Bas Stand	মালিক: Kholilur Rahman; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Helal Store			Helal Store	Mobile	+8801813636247	Work	Molla Bari; Gournadi Bas Stand	মালিক: Helal; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Juyel Telecom			Juyel Telecom	Mobile	+8801724935717	Work	Molla Bari; Gournadi Bas Stand	মালিক: Juyel; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Ma Baba Hotel; Maa Baba Hotel			Ma Baba Hotel; Maa Baba Hotel	Mobile	+8801957599589	Work	Molla Bari; Barakar Dokan; Gournadi Bas Stand	মালিক: Rofik; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Sardar Store			Sardar Store	Mobile	+8801307634333	Work	Molla Bari; Gournadi Bas Stand	মালিক: Mamun Sardar; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Ma Store; Maa Store			Ma Store; Maa Store	Mobile	+8801729821527	Work	Molla Bari; Barakar Dokan; Gournadi Bas Stand	মালিক: Kajol Sardar; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Roni Store			Roni Store	Mobile	+8801685963940	Work	Barakar Dokan; Gournadi Bas Stand	মালিক: Sayad Roni; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Ibrahim Store			Ibrahim Store	Mobile	+8801716033579	Work	Barakar Dokan; Gournadi Bas Stand	মালিক: Giyas; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Bismilla Farmechi			Bismilla Farmechi	Mobile	+8801722311228	Work	Nimtala; Gournadi Bas Stand	মালিক: Kamrulzaman; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Sagor Store			Sagor Store	Mobile	+8801732591092	Work	Nimtala; Gournadi Bas Stand	মালিক: Nurul Islam; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Sobuj Store			Sobuj Store	Mobile	+8801791125364	Work	Nimtala; Gournadi Bas Stand	মালিক: Sobuj; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Sahadat Store			Sahadat Store	Mobile	+8801737993948	Work	Nimtala; Gournadi Bas Stand	মালিক: Ali Hossain; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+Halima Medical Hall			Halima Medical Hall	Mobile	+8801785418099	Work	Nimtala; Gournadi Bas Stand	মালিক: Halim; রুট: Gournadi Bas Stand; বিভাগ: Barishal
+alif store			alif store	Mobile	+8801732373399	Work	rat khola; Agoiljhara	মালিক: mijan rahman; রুট: agoiljhara; বিভাগ: Barishal
+rohim st0re			rohim st0re	Mobile	+8801797021737	Work	rat khola; Agoiljhara	মালিক: maiuddin; রুট: agoiljhara; বিভাগ: Barishal
+vai vai telikom			vai vai telikom	Mobile	+8801722129960	Work	rat khola; Agoiljhara	মালিক: kamru ljaman; রুট: agoiljhara; বিভাগ: Barishal
+rana bekari			rana bekari	Mobile	+8801756470150	Work	rat khola; Agoiljhara	মালিক: jamal; রুট: agoiljhara; বিভাগ: Barishal
+roni store; Roni Store			roni store; Roni Store	Mobile	+8801812900271	Work	goila bazar; Agoiljhara	মালিক: roni sadar; রুট: agoiljhara; বিভাগ: Barishal
+sardar Store			sardar Store	Mobile	+8801712475435	Work	goila bazar; Agoiljhara	মালিক: saiful sardar; রুট: agoiljhara; বিভাগ: Barishal
+mama vagne store			mama vagne store	Mobile	+8801743877593	Work	goila bazar; Agoiljhara	মালিক: mahafuj; রুট: agoiljhara; বিভাগ: Barishal
+mina cosmetisk			mina cosmetisk	Mobile	+8801747050677	Work	goila bazar; Agoiljhara	মালিক: sultan; রুট: agoiljhara; বিভাগ: Barishal
+bismillah store			bismillah store	Mobile	+8801796293251	Work	goila bazar; Agoiljhara	মালিক: jollil; রুট: agoiljhara; বিভাগ: Barishal
+taskin store			taskin store	Mobile	+8801737016200	Work	goila bazar; Agoiljhara	মালিক: humaun hoshen; রুট: agoiljhara; বিভাগ: Barishal
+Loknath cos.			Loknath cos.	Mobile	+8801712310850	Work	goila bazar; Agoiljhara	মালিক: Sunil Das; রুট: agoiljhara; বিভাগ: Barishal
+Turjo Enterprice			Turjo Enterprice	Mobile	+8801765015338	Work	Aguljhara bazar; Agoiljhara	মালিক: Taposh; রুট: agoiljhara; বিভাগ: Barishal
+Soha Store			Soha Store	Mobile	+8801711288310	Work	Aguljhara bazar; Agoiljhara	মালিক: Sohel; রুট: agoiljhara; বিভাগ: Barishal
+Dipu Store			Dipu Store	Mobile	+8801721654652	Work	Aguljhara bazar; Agoiljhara	মালিক: Dipu; রুট: agoiljhara; বিভাগ: Barishal
+Imran Store; Emran Store			Imran Store; Emran Store	Mobile	+8801921186860	Work	Aguljhara bazar; Agoiljhara	মালিক: Selim; রুট: agoiljhara; বিভাগ: Barishal
+Sidikia Store			Sidikia Store	Mobile	+8801727925599	Work	Aguljhara bazar; Agoiljhara	মালিক: Rosid; রুট: agoiljhara; বিভাগ: Barishal
+Sumon Store			Sumon Store	Mobile	+8801741409987	Work	Aguljhara bazar; Agoiljhara	মালিক: Sumon Molla; রুট: agoiljhara; বিভাগ: Barishal
+Mayer Doya Talicom			Mayer Doya Talicom	Mobile	+8801716294496	Work	Aguljhara bazar; Agoiljhara	মালিক: Jamal; রুট: agoiljhara; বিভাগ: Barishal
+Mamun Store			Mamun Store	Mobile	+8801790756620	Work	Cotokstoll; Ghosher Hat	মালিক: Siraj; রুট: Ghosher Hat; বিভাগ: Barishal
+Eti Store			Eti Store	Mobile	+8801722277784	Work	Cotokstoll; Ghosher Hat	মালিক: Soraf Hossain; রুট: Ghosher Hat; বিভাগ: Barishal
+Bismilla Store			Bismilla Store	Mobile	+8801860464095	Work	Cotokstoll; Ghosher Hat	মালিক: Shuvo; রুট: Ghosher Hat; বিভাগ: Barishal
+Hasan Store			Hasan Store	Mobile	+8801861198871	Work	Cotokstoll; Ghosher Hat	মালিক: Hasan Bepary; রুট: Ghosher Hat; বিভাগ: Barishal
+Saraf Store			Saraf Store	Mobile	+8801888327931	Work	Cotokstoll; Ghosher Hat	মালিক: Badol; রুট: Ghosher Hat; বিভাগ: Barishal
+Dinu Varaitice Store			Dinu Varaitice Store	Mobile	+8801963332670	Work	Barthi Bazar; Ghosher Hat	মালিক: Md. Dinu Islam; রুট: Ghosher Hat; বিভাগ: Barishal
+Khan Store			Khan Store	Mobile	+8801833229074	Work	Barthi Bazar; Ghosher Hat	মালিক: Sa Alom; রুট: Ghosher Hat; বিভাগ: Barishal
+Vai Vai Store			Vai Vai Store	Mobile	+8801729384090	Work	Barthi Bazar; Ghosher Hat	মালিক: Nayan; রুট: Ghosher Hat; বিভাগ: Barishal
+Khan Cos.			Khan Cos.	Mobile	+8801724098846	Work	Barthi Bazar; Ghosher Hat	মালিক: Kamrul; রুট: Ghosher Hat; বিভাগ: Barishal
+Janoni Cos.			Janoni Cos.	Mobile	+8801774700955	Work	Barthi Bazar; Ghosher Hat	মালিক: Belayed Hossain; রুট: Ghosher Hat; বিভাগ: Barishal
+Munna Store			Munna Store	Mobile	+8801924851815	Work	Barthi Bazar; Ghosher Hat	মালিক: Nurul Islam; রুট: Ghosher Hat; বিভাগ: Barishal
+Mijan Cos.			Mijan Cos.	Mobile	+8801846056165	Work	Medhakul bazar; Ghosher Hat	মালিক: Mijan; রুট: Ghosher Hat; বিভাগ: Barishal
+Anic Cos.			Anic Cos.	Mobile	+8801873393477	Work	Medhakul bazar; Ghosher Hat	মালিক: Anic Akon; রুট: Ghosher Hat; বিভাগ: Barishal
+Sujon Store			Sujon Store	Mobile	+8801919113075	Work	Gosher Hat; Ghosher Hat	মালিক: Sujon Saha; রুট: Ghosher Hat; বিভাগ: Barishal
+Bisti Store			Bisti Store	Mobile	+8801733113082	Work	Gosher Hat; Ghosher Hat	মালিক: Ponkoj Saha; রুট: Ghosher Hat; বিভাগ: Barishal
+Maa Var. Store; Maa Varaitice Store			Maa Var. Store; Maa Varaitice Store	Mobile	+8801791348555	Work	Gosher Hat; Ghosher Hat	মালিক: Tuhin Alam; রুট: Ghosher Hat; বিভাগ: Barishal
+Juyal Cos.			Juyal Cos.	Mobile	+8801725902502	Work	Pingolakathi; Hosnabat	মালিক: Juyal; রুট: Hosnabat; বিভাগ: Barishal
+Sorol Cos.			Sorol Cos.	Mobile	+8801710175940	Work	Pingolakathi; Hosnabat	মালিক: Sorol; রুট: Hosnabat; বিভাগ: Barishal
+Rahaman Store			Rahaman Store	Mobile	+8801710378280	Work	Pingolakathi; Hosnabat	মালিক: Rahaman Faraji; রুট: Hosnabat; বিভাগ: Barishal
+Raiyan Vri, Store			Raiyan Vri, Store	Mobile	+8801757603309	Work	Pingolakathi; Hosnabat	মালিক: Salam; রুট: Hosnabat; বিভাগ: Barishal
+Rafia Cos.			Rafia Cos.	Mobile	+8801748710407	Work	Borodi Bazar; Hosnabat	মালিক: Rubel; রুট: Hosnabat; বিভাগ: Barishal
+Bismilla Store			Bismilla Store	Mobile	+8801757227495	Work	Borodi Bazar; Hosnabat	মালিক: Kobir Hossain; রুট: Hosnabat; বিভাগ: Barishal
+Rahim Farmechi			Rahim Farmechi	Mobile	+8801717794003	Work	Borodi Bazar; Hosnabat	মালিক: Selim; রুট: Hosnabat; বিভাগ: Barishal
+Bosir Store			Bosir Store	Mobile	+8801740553299	Work	Kutup Pur; Hosnabat	মালিক: Bosir; রুট: Hosnabat; বিভাগ: Barishal
+Sujan Cos.			Sujan Cos.	Mobile	+8801740271535	Work	Nalchira; Hosnabat	মালিক: Sujan; রুট: Hosnabat; বিভাগ: Barishal
+Ali Hossain Store			Ali Hossain Store	Mobile	+8801626331154	Work	Nalchira; Hosnabat	মালিক: Ali Hossain; রুট: Hosnabat; বিভাগ: Barishal
+Rubal Folghore			Rubal Folghore	Mobile	+8801733136337	Work	Nalchira; Hosnabat	মালিক: Sajahan; রুট: Hosnabat; বিভাগ: Barishal
+Najmul Store			Najmul Store	Mobile	+8801817632638	Work	Nalchira; Hosnabat	মালিক: Najmul; রুট: Hosnabat; বিভাগ: Barishal
+Najrul Studio			Najrul Studio	Mobile	+8801740963729	Work	Hosnabat	মালিক: Najrul; রুট: Hosnabat; বিভাগ: Barishal
+Mon Shoya Cos.			Mon Shoya Cos.	Mobile	+8801716003419	Work	Hosnabat	মালিক: Ferdosh; রুট: Hosnabat; বিভাগ: Barishal
+Usa Farmeche			Usa Farmeche	Mobile	+8801713959244	Work	Hosnabat	মালিক: Birendro; রুট: Hosnabat; বিভাগ: Barishal
+Sapon Store			Sapon Store	Mobile	+8801716164739	Work	Kasemabat; Batajore	মালিক: Sapon; রুট: Batajore; বিভাগ: Barishal
+Asik Var. Store			Asik Var. Store	Mobile	+8801729925304	Work	Kasemabat; Batajore	মালিক: Asik; রুট: Batajore; বিভাগ: Barishal
+Mayer Doya Store			Mayer Doya Store	Mobile	+8801711219769	Work	Kasemabat; Batajore	মালিক: Abir; রুট: Batajore; বিভাগ: Barishal
+Foyaz Store			Foyaz Store	Mobile	+8801705522113	Work	Kasemabat; Batajore	মালিক: Foyaz; রুট: Batajore; বিভাগ: Barishal
+Ahonaf Store			Ahonaf Store	Mobile	+8801580539097	Work	Mahilara; Batajore	মালিক: Monir; রুট: Batajore; বিভাগ: Barishal
+Raz Farmeche			Raz Farmeche	Mobile	+8801756482028	Work	Mahilara; Batajore	মালিক: Mirajul; রুট: Batajore; বিভাগ: Barishal
+Khan Cos			Khan Cos	Mobile	+8801976004600	Work	Mahilara; Batajore	মালিক: Sohidul Khan; রুট: Batajore; বিভাগ: Barishal
+Rakhi Store			Rakhi Store	Mobile	+8801680110350	Work	Mahilara; Batajore	মালিক: Kisore; রুট: Batajore; বিভাগ: Barishal
+1 to 99 +			1 to 99 +	Mobile	+8801719561413	Work	Mahilara; Batajore	মালিক: Al Amin; রুট: Batajore; বিভাগ: Barishal
+Uposom Farmechi			Uposom Farmechi	Mobile	+8801718151030	Work	Batajore	মালিক: Sattar; রুট: Batajore; বিভাগ: Barishal
+Al Amin Cos.			Al Amin Cos.	Mobile	+8801720331572	Work	Batajore	মালিক: Al Amin; রুট: Batajore; বিভাগ: Barishal
+Promi Store			Promi Store	Mobile	+8801720300390	Work	Batajore	মালিক: Komol; রুট: Batajore; বিভাগ: Barishal
+Jononi Cos.; Janani Cos.			Jononi Cos.; Janani Cos.	Mobile	+8801715852233	Work	Batajore	মালিক: Amit Sha; রুট: Batajore; বিভাগ: Barishal
+Mayar Doya			Mayar Doya	Mobile	+8801403571678	Work	A.B Siddik Clinik/Asokathi	বিভাগ: Barishal
+A.B Siddik Clinic			A.B Siddik Clinic	Mobile	+8801716245363	Work	Md. Riyad Sardar/Asokathi	বিভাগ: Barishal
+Juyal Store			Juyal Store	Mobile	+8801884583064	Work	Md. Juyal/Asokathi	বিভাগ: Barishal
+Howlader Store			Howlader Store	Mobile	+8801716495910	Work	A. Salam/Asokathi	বিভাগ: Barishal
+Jayam Laibary			Jayam Laibary	Mobile	+8801828201577	Work	Al. Mamun/Asokathi	বিভাগ: Barishal
+Molla Store			Molla Store	Mobile	+8801918887664	Work	Md. Ataur Rahman/Asokathi	বিভাগ: Barishal
+Mijan Cos.			Mijan Cos.	Mobile	+8801735204367	Work	Mijan/Asokathi	বিভাগ: Barishal
+Maa Babar Doya			Maa Babar Doya	Mobile	+8801704683432	Work	Golam Rabbi/Asokathi	বিভাগ: Barishal
+Khan Cos.			Khan Cos.	Mobile	+8801739289578	Work	Shahin/Asokathi	বিভাগ: Barishal
+Bismilla Store			Bismilla Store	Mobile	+8801712424271	Work	Anamul Hoq/Asokathi	বিভাগ: Barishal
+Howladar Store			Howladar Store	Mobile	+8801711007408	Work	Md. Amir/Asokathi	বিভাগ: Barishal
+Sarufa Store			Sarufa Store	Mobile	+8801748180718	Work	Kazi Sahi/Asokathi	বিভাগ: Barishal
+Kalam Store			Kalam Store	Mobile	+8801797260964	Work	Kalam/Asokathi	বিভাগ: Barishal
+Alim Store			Alim Store	Mobile	+8801979848048	Work	A. Alim/Asokathi	বিভাগ: Barishal
+Badol Store			Badol Store	Mobile	+8801305500755	Work	Badol/Asokathi	বিভাগ: Barishal
+Modina Store			Modina Store	Mobile	+8801715635210	Work	Md. Ripon/Asokathi	বিভাগ: Barishal
+Parviz Store			Parviz Store	Mobile	+8801762984258	Work	Nayan/Asokathi	বিভাগ: Barishal
+Tarak Store			Tarak Store	Mobile	+8801829003450	Work	Tarek/Asokathi	বিভাগ: Barishal
+Juyal Store			Juyal Store	Mobile	+8801719252921	Work	Md. Juyal/Asokathi	বিভাগ: Barishal
+Mujahid Store			Mujahid Store	Mobile	+8801925262442	Work	Mujahar/Asokathi	বিভাগ: Barishal
+Firoj Store			Firoj Store	Mobile	+8801918852535	Work	Firoj/Asokathi	বিভাগ: Barishal
+Vai Vai Store			Vai Vai Store	Mobile	+8801712306575	Work	Md. Monasef/Bilogram	বিভাগ: Barishal
+Bonik Store			Bonik Store	Mobile	+8801715848017	Work	Sree Raton/Bilogram	বিভাগ: Barishal
+Mamun Store			Mamun Store	Mobile	+8801729476664	Work	Mamun/Bilogram	বিভাগ: Barishal
+Talukder Store			Talukder Store	Mobile	+8801727063411	Work	Siraj/Bilogram	বিভাগ: Barishal
+Johir Store			Johir Store	Mobile	+8801713954675	Work	Johir/Misripara	বিভাগ: Barishal
+Mijan Store			Mijan Store	Mobile	+8801718832408	Work	Mijan/Misripara	বিভাগ: Barishal
+Md. Harun Store			Md. Harun Store	Mobile	+8801744941362	Work	Md. Harun/Misripara	বিভাগ: Barishal
+Mayer Doya Store			Mayer Doya Store	Mobile	+8801751743140	Work	Md. Jamal/Misripara	বিভাগ: Barishal
+Sadiya Store			Sadiya Store	Mobile	+8801745621287	Work	Mithu/6 Gram	বিভাগ: Barishal
+Sikder Store			Sikder Store	Mobile	+8801726165833	Work	md. Anij/6 Gram	বিভাগ: Barishal
+Howlader Store			Howlader Store	Mobile	+8801722277819	Work	Abul Basar/6 Gram	বিভাগ: Barishal
+Habib Store			Habib Store	Mobile	+8801731501787	Work	Habib/6 Gram	বিভাগ: Barishal
+Monir Store			Monir Store	Mobile	+8801716841208	Work	Monirul Islam/6 Gram	বিভাগ: Barishal
+Habib Store			Habib Store	Mobile	+8801728812447	Work	Md. Habib/East Poysarhat	বিভাগ: Barishal
+Mainul Store			Mainul Store	Mobile	+8801722335685	Work	Md. Mainul/East Poysarhat	বিভাগ: Barishal
+Howlader Store			Howlader Store	Mobile	+8801791586054	Work	Md. Alom/East Poysarhat	বিভাগ: Barishal
+Mohiuddin Store			Mohiuddin Store	Mobile	+8801834137798	Work	Md. Mohiuddin/East Poysarhat	বিভাগ: Barishal
+Kobir Store			Kobir Store	Mobile	+8801731343119	Work	Md. Kobir/East Poysarhat	বিভাগ: Barishal
+Boktiar Store			Boktiar Store	Mobile	+8801820533363	Work	Md. Kowser/East Poysarhat	বিভাগ: Barishal
+Sakil Store			Sakil Store	Mobile	+8801941799626	Work	Sakil/East Poysarhat	বিভাগ: Barishal
+Joynal Store			Joynal Store	Mobile	+8801627036571	Work	Joynal/Bagda	বিভাগ: Barishal
+Tanvir Store			Tanvir Store	Mobile	+8801716093004	Work	Tanvir/Bagda	বিভাগ: Barishal
+Yousuf Store			Yousuf Store	Mobile	+8801756684974	Work	Md. Yousuf/Bagda	বিভাগ: Barishal
+Pobitro Store			Pobitro Store	Mobile	+8801740955216	Work	Nirmol/Bagda	বিভাগ: Barishal
+Badri Store			Badri Store	Mobile	+8801716364433	Work	Sakhayat/Bagda	বিভাগ: Barishal
+Samsul Hoq Store			Samsul Hoq Store	Mobile	+8801865560558	Work	Samsul Hoq/Bagda	বিভাগ: Barishal
+MS Roni Store			MS Roni Store	Mobile	+8801714729565	Work	Md. Belayed/Bagda	বিভাগ: Barishal
+Boktir Store			Boktir Store	Mobile	+8801731987126	Work	Md. Kamal/Bagda	বিভাগ: Barishal
+Naim Store			Naim Store	Mobile	+8801856625876	Work	Md. Naim/Poysarhat	বিভাগ: Barishal
+Sarmin Cos.			Sarmin Cos.	Mobile	+8801795634340	Work	Mehadi Hasan/Poysarhat	বিভাগ: Barishal
+Jonayed Store			Jonayed Store	Mobile	+8801827513169	Work	Emam Sikder/Poysarhat	বিভাগ: Barishal
+Khan Store			Khan Store	Mobile	+8801715308552	Work	Poysarhat	বিভাগ: Barishal
+Porimal Store			Porimal Store	Mobile	+8801728254414	Work	Porimal Ojha/Poysarhat	বিভাগ: Barishal
+Liton Store			Liton Store	Mobile	+8801719695715	Work	Md. Liton/Poysarhat	বিভাগ: Barishal
+Babul Store			Babul Store	Mobile	+8801716053300	Work	Md. Babul/Poysarhat	বিভাগ: Barishal
+M>S Gones Aice			M>S Gones Aice	Mobile	+8801715143332	Work	Dipok Ice	বিভাগ: Barishal
+Arif Store			Arif Store	Mobile	+8801718077224	Work	Arif/Poysarhat	বিভাগ: Barishal
+Abu Bokkor Store			Abu Bokkor Store	Mobile	+8801830188718	Work	Abu Bokkor/Poysarhat	বিভাগ: Barishal
+M>S Modhu Enterprice			M>S Modhu Enterprice	Mobile	+8801713954189	Work	Jotin/Poysarhat	বিভাগ: Barishal
+Monabbar Store			Monabbar Store	Mobile	+8801834756128	Work	Monabbar/Poysarhat	বিভাগ: Barishal
+Bosir Uddin Store			Bosir Uddin Store	Mobile	+8801745490485	Work	Bosir Uddin/Poysarhat	বিভাগ: Barishal
+Nurul Islam Store			Nurul Islam Store	Mobile	+8801710020135	Work	Nurul Islam/Poysarhat	বিভাগ: Barishal
+Faijul Store			Faijul Store	Mobile	+8801712026110	Work	Fijul/Poysarhat	বিভাগ: Barishal
+Fayak Store			Fayak Store	Mobile	+8801748724758	Work	Fayak/Poysarhat	বিভাগ: Barishal
+M>S Halima Store			M>S Halima Store	Mobile	+8801971195207	Work	Ajijul Hoq/Poysarhat	বিভাগ: Barishal
+Lokman Store			Lokman Store	Mobile	+8801724762640	Work	Lokman/Poysarhat	বিভাগ: Barishal
+Shahin Cos.			Shahin Cos.	Mobile	+8801732045611	Work	Shahin/Poysarhat	বিভাগ: Barishal
+Nannu Cos.			Nannu Cos.	Mobile	+8801777571471	Work	Nannu/Poysarhat	বিভাগ: Barishal
+Homayan Cos			Homayan Cos	Mobile	+8801712000304	Work	Humayan/Poysarhat	বিভাগ: Barishal
+Mia Library			Mia Library	Mobile	+8801778380687	Work	Md. Ibrahim/Poysarhat	বিভাগ: Barishal
+Mahima Store			Mahima Store	Mobile	+8801763298443	Work	A. Razzak/Nillkhola	বিভাগ: Barishal
+Ark Library			Ark Library	Mobile	+8801912543791	Work	Mithun Mitro/Nillkhola	বিভাগ: Barishal
+Vuiya Cha			Vuiya Cha	Mobile	+8801725253485	Work	Md. Monir/Torki Stand	বিভাগ: Barishal
+Anser Store			Anser Store	Mobile	+8801727400692	Work	Anser/Torki Stand	বিভাগ: Barishal
+Jononi Store			Jononi Store	Mobile	+8801916770062	Work	Al Amin/Torki Stand	বিভাগ: Barishal
+Sowon Store			Sowon Store	Mobile	+8801870673023	Work	Sowon/Torki Stand	বিভাগ: Barishal
+Jonota Store			Jonota Store	Mobile	+8801712135900	Work	Md. Nantu/Torki Stand	বিভাগ: Barishal
+Sihab Store			Sihab Store	Mobile	+8801781350559	Work	Nuru Talukder/Torki Stand	বিভাগ: Barishal
+A. Mannan Misti			A. Mannan Misti	Mobile	+8801860464176	Work	A. Mannan/Torki Stand	বিভাগ: Barishal
+Anoyer Store			Anoyer Store	Mobile	+8801791418283	Work	Anoyer/Torki Stand	বিভাগ: Barishal
+Rejaul Store			Rejaul Store	Mobile	+8801870683021	Work	Md. Rejaul/Torki Stand	বিভাগ: Barishal
+Rubel Store			Rubel Store	Mobile	+8801749552616	Work	Md. Rubel/Torki Stand	বিভাগ: Barishal
+Monir Store			Monir Store	Mobile	+8801712365049	Work	Md. Monir/Torki Stand	বিভাগ: Barishal
+Abu Store			Abu Store	Mobile	+8801818335722	Work	Md. Abu/Torki Stand	বিভাগ: Barishal
+Rofik Store			Rofik Store	Mobile	+8801714808629	Work	Md. Rofikul Islam/Sador Road	বিভাগ: Barishal
+Sader Enterprice			Sader Enterprice	Mobile	+8801927368358	Work	Md. Joynal Abedin/Sador Road	বিভাগ: Barishal
+Bijoy Store			Bijoy Store	Mobile	+8801734266241	Work	Bijoy/Sador Road	বিভাগ: Barishal
+Bismilla Store			Bismilla Store	Mobile	+8801650000722	Work	Md. Fojlul Hoq/Sador Road	বিভাগ: Barishal
+Mismilla Tradars			Mismilla Tradars	Mobile	+8801721189309	Work	Md. Tofjall/Sador Road	বিভাগ: Barishal
+Rong Berong Store			Rong Berong Store	Mobile	+8801710788608	Work	Md. Sohidul Islam/Sador Road	বিভাগ: Barishal
+Gia Store			Gia Store	Mobile	+8801811743460	Work	Md. Najmul/Sador Road	বিভাগ: Barishal
+Al Amin Store			Al Amin Store	Mobile	+8801996255412	Work	Toiyebur Rahman/Sador Road	বিভাগ: Barishal
+Rayhan Store			Rayhan Store	Mobile	+8801813977490	Work	Md. Hayder Ali/Sador Road	বিভাগ: Barishal
+Rakhal Store			Rakhal Store	Mobile	+8801715213563	Work	Rakhal/Sador Road	বিভাগ: Barishal
+Sorif Store			Sorif Store	Mobile	+8801712556239	Work	Didar Sorif/Sador Road	বিভাগ: Barishal
+Deloyer Store			Deloyer Store	Mobile	+8801942533226	Work	Deloyer/Sador Road	বিভাগ: Barishal
+Sikder Store			Sikder Store	Mobile	+8801852848582	Work	Md. Unuj Sikder/Sador Road	বিভাগ: Barishal
+Soynik Store			Soynik Store	Mobile	+8801733555991	Work	Md. Deloyer/Sador Road	বিভাগ: Barishal
+Ajoy Store			Ajoy Store	Mobile	+8801737253446	Work	Ajoy/Sador Road	বিভাগ: Barishal
+Surjo Store			Surjo Store	Mobile	+8801861618787	Work	Vola /Sador Road	বিভাগ: Barishal
+Vai Vai Store			Vai Vai Store	Mobile	+8801726271347	Work	Habib/Sador Road	বিভাগ: Barishal
+Loknath Store			Loknath Store	Mobile	+8801713950885	Work	Badol/Sador Road	বিভাগ: Barishal
+Arun Store			Arun Store	Mobile	+8801925393254	Work	Arun/Sador Road	বিভাগ: Barishal
+Akter Store			Akter Store	Mobile	+8801729361642	Work	Akter/Sador Road	বিভাগ: Barishal
+Sarkar Store			Sarkar Store	Mobile	+8801716280803	Work	Porosh/Sador Road	বিভাগ: Barishal
+Talukder Store			Talukder Store	Mobile	+8801722750505	Work	Md. Rubel/Sador Road	বিভাগ: Barishal
+Kaji Store			Kaji Store	Mobile	+8801718411442	Work	Johirul Kaji/Sador Road	বিভাগ: Barishal
+Lokkon Store			Lokkon Store	Mobile	+8801718847836	Work	Babul Bonik/Sador Road	বিভাগ: Barishal
+Ma Loxmi			Ma Loxmi	Mobile	+8801712181923	Work	Noni Pal/Sador Road	বিভাগ: Barishal
+Hafujur Store			Hafujur Store	Mobile	+8801919668727	Work	Hafijur/Sador Road	বিভাগ: Barishal
+Rayhan Store			Rayhan Store	Mobile	+8801787370120	Work	Md. Firoj/Mohajon Potti	বিভাগ: Barishal
+Uzzil Store			Uzzil Store	Mobile	+8801712700597	Work	Uzzil/Mohajon Potti	বিভাগ: Barishal
+Hira lal Bonik			Hira lal Bonik	Mobile	+8801712801902	Work	Hira Lal/Mohajon Potti	বিভাগ: Barishal
+Tonmoy Store			Tonmoy Store	Mobile	+8801754604714	Work	Tonmoy/Mohajon Potti	বিভাগ: Barishal
+Maa Store			Maa Store	Mobile	+8801918863580	Work	Ripon Sorkar/Mohajon Potti	বিভাগ: Barishal
+A. halim store			A. halim store	Mobile	+8801717364142	Work	M.d Halim/Mohajon Potti	বিভাগ: Barishal
+Noni Gopal			Noni Gopal	Mobile	+8801717655495	Work	Nani Gopal/Mohajon Potti	বিভাগ: Barishal
+Sree Guru			Sree Guru	Mobile	+8801720463010	Work	Sontos Bonik/Mohajon Potti	বিভাগ: Barishal
+Goutam Store			Goutam Store	Mobile	+8801832599376	Work	Goutam/Mohajon Potti	বিভাগ: Barishal
+Ajhar Bepary			Ajhar Bepary	Mobile	+8801721663444	Work	Ajhar/Khayaghat	বিভাগ: Barishal
+Tuhin Store			Tuhin Store	Mobile	+8801878615588	Work	Tuhin/Raypotti	বিভাগ: Barishal
+Hayder Store			Hayder Store	Mobile	+8801795507265	Work	Hayder/Raypotti	বিভাগ: Barishal
+Al Amin Store			Al Amin Store	Mobile	+8801718520142	Work	Al Amin/Majhi Potti	বিভাগ: Barishal
+Rasel Sikder			Rasel Sikder	Mobile	+8801707816363	Work	Md. Rasel/Majhi Potti	বিভাগ: Barishal
+Tamim Store			Tamim Store	Mobile	+8801721640861	Work	Monirul Islam/Majhi Potti	বিভাগ: Barishal
+Amin Store			Amin Store	Mobile	+8801772544164	Work	Amin/Majhi Potti	বিভাগ: Barishal
+Billa Bradars			Billa Bradars	Mobile	+8801711661256	Work	A. Aziz/Majhi Potti	বিভাগ: Barishal
+Asad Store			Asad Store	Mobile	+8801719018222	Work	Md. Jalal/Majhi Potti	বিভাগ: Barishal
+Rajib Cos.			Rajib Cos.	Mobile	+8801637136883	Work	MD. Churak Hossain/Majhi Potti	বিভাগ: Barishal
+Top One Cos.			Top One Cos.	Mobile	+8801641446239	Work	Arif Sarder/Majhi Potti	বিভাগ: Barishal
+Sajib Cos			Sajib Cos	Mobile	+8801792209975	Work	Haji Aslam Howlader/Mojid Goli	বিভাগ: Barishal
+Khan Cos.			Khan Cos.	Mobile	+8801714219821	Work	Md. Kawser/Mojid Goli	বিভাগ: Barishal
+Somaher Cos.			Somaher Cos.	Mobile	+8801916789882	Work	Md. Nazmul/Mojid Goli	বিভাগ: Barishal
+Saiful Store			Saiful Store	Mobile	+8801930753662	Work	Md. Saiful/School Road	বিভাগ: Barishal
+Forhad Store			Forhad Store	Mobile	+8801924264005	Work	Md. Forhad/School Road	বিভাগ: Barishal
+Vuiya Store			Vuiya Store	Mobile	+8801765363226	Work	Al Amin/Chandrahar	বিভাগ: Barishal
+Rabeya Store			Rabeya Store	Mobile	+8801725928388	Work	Forid Uddin/Chandrahar	বিভাগ: Barishal
+Rejaul Store			Rejaul Store	Mobile	+8801721536060	Work	Rejaul/Chandrahar	বিভাগ: Barishal
+Bismilla Store			Bismilla Store	Mobile	+8801713953507	Work	Monir/Chandrahar	বিভাগ: Barishal
+Monir Store			Monir Store	Mobile	+8801851517233	Work	Monir/Chandrahar	বিভাগ: Barishal
+Sohidul Store			Sohidul Store	Mobile	+8801714351218	Work	Sohidul/Chandrahar	বিভাগ: Barishal
+Olama Laibray			Olama Laibray	Mobile	+8801760418488	Work	A. Rosid/Chandrahar	বিভাগ: Barishal
+Manha Enterprice			Manha Enterprice	Mobile	+8801712176078	Work	Rofikul Islam/Chandrahar	বিভাগ: Barishal
+Sikder Store			Sikder Store	Mobile	+8801726478441	Work	Sirajul Islam/Chandrahar	বিভাগ: Barishal
+Mehedi Store			Mehedi Store	Mobile	+8801728872210	Work	Mehedi/Chandrahar	বিভাগ: Barishal
+Soroyar Store			Soroyar Store	Mobile	+8801724074519	Work	Soroyer/Chandrahar	বিভাগ: Barishal
+Uttom Store			Uttom Store	Mobile	+8801849735536	Work	Goutam Das/Sakhokathi	বিভাগ: Barishal
+Samim Store			Samim Store	Mobile	+8801799559691	Work	Shamim/Sakhokathi	বিভাগ: Barishal
+Rafi Varaitice			Rafi Varaitice	Mobile	+8801722113019	Work	Shahin/Sakhokathi	বিভাগ: Barishal
+Saimun Store			Saimun Store	Mobile	+8801731813739	Work	Sohidul Islam/Sakhokathi	বিভাগ: Barishal
+Sohag Store			Sohag Store	Mobile	+8801828339291	Work	Sohag/Agurpur	বিভাগ: Barishal
+Al Amin Store			Al Amin Store	Mobile	+8801736185953	Work	Al Amin/Agurpur	বিভাগ: Barishal
+Maa Store			Maa Store	Mobile	+8801760825922	Work	A. Jolil/Agurpur	বিভাগ: Barishal
+A. Mannan			A. Mannan	Mobile	+8801728319361	Work	A. Mannan/Agurpur	বিভাগ: Barishal
+Hawlader Store			Hawlader Store	Mobile	+8801304305115	Work	Nur Alam/Agurpur	বিভাগ: Barishal
+Al Modina			Al Modina	Mobile	+8801705519528	Work	Polash sikder/Agurpur	বিভাগ: Barishal
+Lajim Store			Lajim Store	Mobile	+8801733120904	Work	Shabuddin/Agurpur	বিভাগ: Barishal
+Nayan Store			Nayan Store	Mobile	+8801703651862	Work	A. Ayul/Agurpur	বিভাগ: Barishal
+Bismilla Store			Bismilla Store	Mobile	+8801713954954	Work	A. Jobbar/Agurpur	বিভাগ: Barishal
+Miraj Store			Miraj Store	Mobile	+8801734800096	Work	Miraj/Agurpur	বিভাগ: Barishal
+A Sobahan Store			A Sobahan Store	Mobile	+8801777302348	Work	A. Sobahan/Agurpur	বিভাগ: Barishal
+Abbas Store			Abbas Store	Mobile	+8801818691492	Work	Abbas Bepery/Agurpur	বিভাগ: Barishal
+Komol Store			Komol Store	Mobile	+8801864026207	Work	Komol/Agurpur	বিভাগ: Barishal
+Fokir Store			Fokir Store	Mobile	+8801766434512	Work	Skander/Agurpur	বিভাগ: Barishal
+Molla Store			Molla Store	Mobile	+8801732733180	Work	Mijanur Rahman/Agurpur	বিভাগ: Barishal
+Sumon Store			Sumon Store	Mobile	+8801716260598	Work	Johirul Islam/Agurpur	বিভাগ: Barishal
+Matubba Store			Matubba Store	Mobile	+8801725191768	Work	Sohidul Islam/Sorikol	বিভাগ: Barishal
+Islamia Vritice			Islamia Vritice	Mobile	+8801722174980	Work	Serajul Islam/Sorikol	বিভাগ: Barishal
+Molla Store			Molla Store	Mobile	+8801722203647	Work	Fojlul Hoq/Sorikol	বিভাগ: Barishal
+Ma Confecsonari			Ma Confecsonari	Mobile	+8801729924230	Work	A. Mannan/Sorikol	বিভাগ: Barishal
+Satro Bondhu Laibary			Satro Bondhu Laibary	Mobile	+8801728154050	Work	Md. Ponir/Sorikol	বিভাগ: Barishal
+Shahabul Store			Shahabul Store	Mobile	+8801316669261	Work	Shahabul/Sorikol	বিভাগ: Barishal
+Raihan Store			Raihan Store	Mobile	+8801994607663	Work	Raihan/Sorikol	বিভাগ: Barishal
+Rehab Varitice			Rehab Varitice	Mobile	+8801792058010	Work	Mofijur Rahman/Sorikol	বিভাগ: Barishal
+Saha Laybary			Saha Laybary	Mobile	+8801712461372	Work	Md. Belal/Sorikol	বিভাগ: Barishal
+Mamun Store			Mamun Store	Mobile	+8801778348012	Work	Mahamud/Sorikol	বিভাগ: Barishal
+Hawlader Store			Hawlader Store	Mobile	+8801715786341	Work	Sofikul/Sorikol	বিভাগ: Barishal
+Mojammal Store			Mojammal Store	Mobile	+8801715509063	Work	Mojammel/Sorikol	বিভাগ: Barishal
+Ripa Calektion			Ripa Calektion	Mobile	+8801721873655	Work	Md. Riaj/Sorikol	বিভাগ: Barishal
+Nur Store			Nur Store	Mobile	+8801731566012	Work	A. Mannan/Sorikol	বিভাগ: Barishal
+Sokal Sandha Store			Sokal Sandha Store	Mobile	+8801724767522	Work	Md. Rejaul/Sorikol	বিভাগ: Barishal
+Anadda Banik			Anadda Banik	Mobile	+8801724523673	Work	Anadda Banik/Sorikol	বিভাগ: Barishal
+Rupa Cos.			Rupa Cos.	Mobile	+8801760677530	Work	Asik/Sorikol	বিভাগ: Barishal
+Deloyer Store			Deloyer Store	Mobile	+8801766817490	Work	Agoiljhara	বিভাগ: Barishal
+Ali Nur Enterprice			Ali Nur Enterprice	Mobile	+8801788822424	Work	Agoiljhara	বিভাগ: Barishal
+Momota Store			Momota Store	Mobile	+8801761438867	Work	Agoiljhara	বিভাগ: Barishal
+Baccu Store			Baccu Store	Mobile	+8801688715146	Work	Agoiljhara	বিভাগ: Barishal
+Selim Store			Selim Store	Mobile	+8801918737248	Work	Agoiljhara	বিভাগ: Barishal
+Mayer Doya Store			Mayer Doya Store	Mobile	+8801736915723	Work	Agoiljhara	বিভাগ: Barishal
+Rabeya Store			Rabeya Store	Mobile	+8801721247801	Work	Agoiljhara	বিভাগ: Barishal
+Korim Store			Korim Store	Mobile	+8801776289516	Work	Agoiljhara	বিভাগ: Barishal
+Habib Store			Habib Store	Mobile	+8801747050763	Work	Agoiljhara	বিভাগ: Barishal
+Bappy Store			Bappy Store	Mobile	+8801621607021	Work	Agoiljhara	বিভাগ: Barishal
+Semol Vodro Store			Semol Vodro Store	Mobile	+8801721247833	Work	Agoiljhara	বিভাগ: Barishal
+Sree Guru Vander			Sree Guru Vander	Mobile	+8801726781718	Work	Agoiljhara	বিভাগ: Barishal
+Akon Store			Akon Store	Mobile	+8801720226034	Work	Agoiljhara	বিভাগ: Barishal
+Chyti Store			Chyti Store	Mobile	+8801781214279	Work	Agoiljhara	বিভাগ: Barishal
+Masum Store			Masum Store	Mobile	+8801772893962	Work	Agoiljhara	বিভাগ: Barishal
+Pal Store			Pal Store	Mobile	+8801725162634	Work	Agoiljhara	বিভাগ: Barishal
+A. Rob Store			A. Rob Store	Mobile	+8801734783606	Work	Agoiljhara	বিভাগ: Barishal
+Rased Store			Rased Store	Mobile	+8801710781536	Work	Agoiljhara	বিভাগ: Barishal
+Rabbi Store			Rabbi Store	Mobile	+8801706696456	Work	Agoiljhara	বিভাগ: Barishal
+Nahar Farmechi			Nahar Farmechi	Mobile	+8801756171107	Work	Agoiljhara	বিভাগ: Barishal
+Sadia Cos			Sadia Cos	Mobile	+8801736727949	Work	Agoiljhara	বিভাগ: Barishal
+Jakir Store			Jakir Store	Mobile	+8801714250652	Work	Agoiljhara	বিভাগ: Barishal
+Shama Store			Shama Store	Mobile	+8801915515416	Work	Agoiljhara	বিভাগ: Barishal
+Asok Store			Asok Store	Mobile	+8801715544810	Work	Agoiljhara	বিভাগ: Barishal
+Babul Store			Babul Store	Mobile	+8801728537004	Work	Agoiljhara	বিভাগ: Barishal
+alif store			alif store	Mobile	+8801617368362	Work	Agoiljhara	বিভাগ: Barishal
+Shown Tradas			Shown Tradas	Mobile	+8801715452012	Work	Agoiljhara	বিভাগ: Barishal
+Johir Store			Johir Store	Mobile	+8801721983557	Work	Agoiljhara	বিভাগ: Barishal
+Arafat Store			Arafat Store	Mobile	+8801716347518	Work	Agoiljhara	বিভাগ: Barishal
+Sagor Cos			Sagor Cos	Mobile	+8801715267500	Work	Agoiljhara	বিভাগ: Barishal
+Ballal Cos.			Ballal Cos.	Mobile	+8801818883836	Work	Agoiljhara	বিভাগ: Barishal
+Lopa Cos.			Lopa Cos.	Mobile	+8801937317187	Work	Agoiljhara	বিভাগ: Barishal
+Ranajit Store			Ranajit Store	Mobile	+8801743500433	Work	Agoiljhara	বিভাগ: Barishal
+Sree Gobinda Store			Sree Gobinda Store	Mobile	+8801716449857	Work	Agoiljhara	বিভাগ: Barishal
+Sajol Enterprice			Sajol Enterprice	Mobile	+8801720226557	Work	Agoiljhara	বিভাগ: Barishal
+Abir Store			Abir Store	Mobile	+8801729777776	Work	Agoiljhara	বিভাগ: Barishal
+Malek Store			Malek Store	Mobile	+8801754147754	Work	Agoiljhara	বিভাগ: Barishal
+Ratul Store			Ratul Store	Mobile	+8801858891816	Work	Ghosher Hat	বিভাগ: Barishal
+Al amin store			Al amin store	Mobile	+8801727786170	Work	Ghosher Hat	বিভাগ: Barishal
+Kazi Store			Kazi Store	Mobile	+8801986307802	Work	Ghosher Hat	বিভাগ: Barishal
+Rasel Telicom			Rasel Telicom	Mobile	+8801871494123	Work	Ghosher Hat	বিভাগ: Barishal
+Sohag Store			Sohag Store	Mobile	+8801850300497	Work	Ghosher Hat	বিভাগ: Barishal
+Khokon Store			Khokon Store	Mobile	+8801925744906	Work	Ghosher Hat	বিভাগ: Barishal
+Masud Hardwere			Masud Hardwere	Mobile	+8801745154187	Work	Ghosher Hat	বিভাগ: Barishal
+Amin Store			Amin Store	Mobile	+8801768903918	Work	Ghosher Hat	বিভাগ: Barishal
+Mokshad Store			Mokshad Store	Mobile	+8801798463197	Work	Ghosher Hat	বিভাগ: Barishal
+Mannan Store			Mannan Store	Mobile	+8801734016901	Work	Ghosher Hat	বিভাগ: Barishal
+Nisir Store			Nisir Store	Mobile	+8801880015312	Work	Ghosher Hat	বিভাগ: Barishal
+Bimol Store			Bimol Store	Mobile	+8801776474923	Work	Ghosher Hat	বিভাগ: Barishal
+Emdat Store			Emdat Store	Mobile	+8801795101856	Work	Ghosher Hat	বিভাগ: Barishal
+Monir Store			Monir Store	Mobile	+8801858773466	Work	Ghosher Hat	বিভাগ: Barishal
+Full Store			Full Store	Mobile	+8801858892592	Work	Ghosher Hat	বিভাগ: Barishal
+Usa Laibary			Usa Laibary	Mobile	+8801718319947	Work	Ghosher Hat	বিভাগ: Barishal
+Jannat Store			Jannat Store	Mobile	+8801879502511	Work	Ghosher Hat	বিভাগ: Barishal
+Omor Store			Omor Store	Mobile	+8801703691775	Work	Ghosher Hat	বিভাগ: Barishal
+Bismilla Store			Bismilla Store	Mobile	+8801725633271	Work	Ghosher Hat	বিভাগ: Barishal
+Mayer Asirbath			Mayer Asirbath	Mobile	+8801753433120	Work	Ghosher Hat	বিভাগ: Barishal
+Maa Kali Store			Maa Kali Store	Mobile	+8801798055884	Work	Ghosher Hat	বিভাগ: Barishal
+Sohel Store			Sohel Store	Mobile	+8801757136755	Work	Ghosher Hat	বিভাগ: Barishal
+Sopon Store			Sopon Store	Mobile	+8801867902761	Work	Ghosher Hat	বিভাগ: Barishal
+Joy Saha Store			Joy Saha Store	Mobile	+8801923005141	Work	Ghosher Hat	বিভাগ: Barishal
+Vai vai Store			Vai vai Store	Mobile	+8801929219641	Work	Ghosher Hat	বিভাগ: Barishal
+Rudra Store			Rudra Store	Mobile	+8801830642030	Work	Ghosher Hat	বিভাগ: Barishal
+Monotosh Saha Store			Monotosh Saha Store	Mobile	+8801712382415	Work	Ghosher Hat	বিভাগ: Barishal
+Saha enterprice			Saha enterprice	Mobile	+8801919957046	Work	Ghosher Hat	বিভাগ: Barishal
+Tonmoy Store			Tonmoy Store	Mobile	+8801713580985	Work	Ghosher Hat	বিভাগ: Barishal
+Nirmol Store			Nirmol Store	Mobile	+8801915949728	Work	Ghosher Hat	বিভাগ: Barishal
+Apu Saha Store			Apu Saha Store	Mobile	+8801919544625	Work	Ghosher Hat	বিভাগ: Barishal
+Misu Cos.			Misu Cos.	Mobile	+8801868603323	Work	Ghosher Hat	বিভাগ: Barishal
+Bismilla Laibary			Bismilla Laibary	Mobile	+8801712400485	Work	Ghosher Hat	বিভাগ: Barishal
+Kobir Enterprice			Kobir Enterprice	Mobile	+8801711122284	Work	Hosnabat	বিভাগ: Barishal
+Sujan Store			Sujan Store	Mobile	+8801721304837	Work	Hosnabat	বিভাগ: Barishal
+Uttam Store			Uttam Store	Mobile	+8801722143114	Work	Hosnabat	বিভাগ: Barishal
+Mirdha Store			Mirdha Store	Mobile	+8801728542400	Work	Hosnabat	বিভাগ: Barishal
+Sujan Store			Sujan Store	Mobile	+8801735745318	Work	Hosnabat	বিভাগ: Barishal
+Kazi Store			Kazi Store	Mobile	+8801710535758	Work	Hosnabat	বিভাগ: Barishal
+Ridoy Store			Ridoy Store	Mobile	+8801732288059	Work	Hosnabat	বিভাগ: Barishal
+Soleman Store			Soleman Store	Mobile	+8801718679641	Work	Hosnabat	বিভাগ: Barishal
+Saha Store			Saha Store	Mobile	+8801716307513	Work	Hosnabat	বিভাগ: Barishal
+Anu Store			Anu Store	Mobile	+8801720463019	Work	Hosnabat	বিভাগ: Barishal
+Maruf Store			Maruf Store	Mobile	+8801713952178	Work	Hosnabat	বিভাগ: Barishal
+Vai Vai Store			Vai Vai Store	Mobile	+8801741771272	Work	Hosnabat	বিভাগ: Barishal
+Rimon Folghore			Rimon Folghore	Mobile	+8801766939047	Work	Hosnabat	বিভাগ: Barishal
+Hemayed Store			Hemayed Store	Mobile	+8801715696810	Work	Hosnabat	বিভাগ: Barishal
+Hossain Var. Store			Hossain Var. Store	Mobile	+8801756289523	Work	Hosnabat	বিভাগ: Barishal
+Nantu Store			Nantu Store	Mobile	+8801756679339	Work	Hosnabat	বিভাগ: Barishal
+Sadia Farmechi			Sadia Farmechi	Mobile	+8801790808109	Work	Hosnabat	বিভাগ: Barishal
+Saoni Var. Store			Saoni Var. Store	Mobile	+8801761430580	Work	Hosnabat	বিভাগ: Barishal
+Fokir Store			Fokir Store	Mobile	+8801778630612	Work	Hosnabat	বিভাগ: Barishal
+Semol Store			Semol Store	Mobile	+8801731206334	Work	Hosnabat	বিভাগ: Barishal
+Liton Store			Liton Store	Mobile	+8801726761102	Work	Hosnabat	বিভাগ: Barishal
+Polash Var. Store			Polash Var. Store	Mobile	+8801716165941	Work	Hosnabat	বিভাগ: Barishal
+Raha Store			Raha Store	Mobile	+8801710964521	Work	Hosnabat	বিভাগ: Barishal
+Hafijul Store			Hafijul Store	Mobile	+8801704429154	Work	Hosnabat	বিভাগ: Barishal
+Sarif Store			Sarif Store	Mobile	+8801720353001	Work	Hosnabat	বিভাগ: Barishal
+Sanjoy Store			Sanjoy Store	Mobile	+8801683347554	Work	Hosnabat	বিভাগ: Barishal
+Nur laibary			Nur laibary	Mobile	+8801711375585	Work	Hosnabat	বিভাগ: Barishal
+Harun Store			Harun Store	Mobile	+8801713963332	Work	Hosnabat	বিভাগ: Barishal
+Liton Store			Liton Store	Mobile	+8801726780006	Work	Hosnabat	বিভাগ: Barishal
+Sanaulla Store			Sanaulla Store	Mobile	+8801772063795	Work	Hosnabat	বিভাগ: Barishal
+Bellal Store			Bellal Store	Mobile	+8801743313383	Work	Hosnabat	বিভাগ: Barishal
+Alom Store			Alom Store	Mobile	+8801719659688	Work	Hosnabat	বিভাগ: Barishal
+Rofik Store			Rofik Store	Mobile	+8801727570553	Work	Hosnabat	বিভাগ: Barishal
+Faran Store			Faran Store	Mobile	+8801732542694	Work	Hosnabat	বিভাগ: Barishal
+Nur Store			Nur Store	Mobile	+8801742476602	Work	Hosnabat	বিভাগ: Barishal
+Talukder Store			Talukder Store	Mobile	+8801740818860	Work	Batajore	বিভাগ: Barishal
+Soroyer Store			Soroyer Store	Mobile	+8801916675434	Work	Batajore	বিভাগ: Barishal
+Naima Store			Naima Store	Mobile	+8801736459712	Work	Batajore	বিভাগ: Barishal
+Mojibor Store			Mojibor Store	Mobile	+8801777917139	Work	Batajore	বিভাগ: Barishal
+Alamin Store			Alamin Store	Mobile	+8801729893228	Work	Batajore	বিভাগ: Barishal
+Kalam Store			Kalam Store	Mobile	+8801926407160	Work	Batajore	বিভাগ: Barishal
+Janoni Cos.			Janoni Cos.	Mobile	+8801716100033	Work	Batajore	বিভাগ: Barishal
+New Fasion +			New Fasion +	Mobile	+8801939544450	Work	Batajore	বিভাগ: Barishal
+Esan Store			Esan Store	Mobile	+8801836991040	Work	Batajore	বিভাগ: Barishal
+Naim Store			Naim Store	Mobile	+8801770977540	Work	Batajore	বিভাগ: Barishal
+Maa Laibray			Maa Laibray	Mobile	+8801625235522	Work	Batajore	বিভাগ: Barishal
+Sajghore Laibray			Sajghore Laibray	Mobile	+8801723848784	Work	Batajore	বিভাগ: Barishal
+Student Laibary			Student Laibary	Mobile	+8801716091951	Work	Batajore	বিভাগ: Barishal
+Nasir Store			Nasir Store	Mobile	+8801647760289	Work	Batajore	বিভাগ: Barishal
+Al Amin Store			Al Amin Store	Mobile	+8801745344777	Work	Batajore	বিভাগ: Barishal
+Jamal Store			Jamal Store	Mobile	+8801721935702	Work	Batajore	বিভাগ: Barishal
+Samim Store			Samim Store	Mobile	+8801712569950	Work	Batajore	বিভাগ: Barishal
+Mohiuddin Store			Mohiuddin Store	Mobile	+8801715545160	Work	Batajore	বিভাগ: Barishal
+Islam Store			Islam Store	Mobile	+8801710779493	Work	Batajore	বিভাগ: Barishal
+Das Store			Das Store	Mobile	+8801714703070	Work	Batajore	বিভাগ: Barishal
+Vai Vai Store			Vai Vai Store	Mobile	+8801720300317	Work	Batajore	বিভাগ: Barishal
+Sobuj Store			Sobuj Store	Mobile	+8801733489564	Work	Batajore	বিভাগ: Barishal
+Halder Store			Halder Store	Mobile	+8801716298195	Work	Batajore	বিভাগ: Barishal
+Satata Store			Satata Store	Mobile	+8801775551131	Work	Batajore	বিভাগ: Barishal
+Nur Store			Nur Store	Mobile	+8801720300108	Work	Batajore	বিভাগ: Barishal
+Datta Store			Datta Store	Mobile	+8801719777960	Work	Batajore	বিভাগ: Barishal
+Jannat Var. Store			Jannat Var. Store	Mobile	+8801712305781	Work	Batajore	বিভাগ: Barishal
+Rakan Cos.			Rakan Cos.	Mobile	+8801715815980	Work	Batajore	বিভাগ: Barishal
+Jonoprio Store			Jonoprio Store	Mobile	+8801711219403	Work	Batajore	বিভাগ: Barishal
+Lotif Store			Lotif Store	Mobile	+8801760276333	Work	Batajore	বিভাগ: Barishal
+Loknath Store			Loknath Store	Mobile	+8801716221380	Work	Batajore	বিভাগ: Barishal
+Gondhashory Store			Gondhashory Store	Mobile	+8801716495015	Work	Batajore	বিভাগ: Barishal
+Promi Store			Promi Store	Mobile	+8801720300309	Work	Batajore	বিভাগ: Barishal
+Motilal Store			Motilal Store	Mobile	+8801715119157	Work	Batajore	বিভাগ: Barishal
+Arko Laibray			Arko Laibray	Mobile	+8801720152142	Work	Batajore	বিভাগ: Barishal
+Modina Laibary			Modina Laibary	Mobile	+8801765058012	Work	Batajore	বিভাগ: Barishal
+Digital Laibary			Digital Laibary	Mobile	+8801718833799	Work	Batajore	বিভাগ: Barishal
+Rofik Hotel			Rofik Hotel	Mobile	+8801776474318	Work	Batajore	বিভাগ: Barishal`;
+
+        // ==========================================
+        // 2. REALISTIC GEO-COORDINATES FOR GOURNADI, AGOILJHARA & TORKI AREAS
+        // ==========================================
+        const areaCoordinates = {
+            "Torki Stand": [22.9942, 90.2285],
+            "Sador Road": [22.9928, 90.2305],
+            "Mohajon Potti": [22.9918, 90.2318],
+            "Khayaghat": [22.9910, 90.2328],
+            "Raypotti": [22.9922, 90.2312],
+            "Majhi Potti": [22.9915, 90.2322],
+            "Mojid Goli": [22.9935, 90.2298],
+            "School Road": [22.9948, 90.2292],
+            "Gournadi Stand": [22.9685, 90.2255],
+            "Gournadi Bas Stand": [22.9685, 90.2255],
+            "Molla Bari": [22.9712, 90.2268],
+            "Barakar Dokan": [22.9735, 90.2275],
+            "Nimtala": [22.9655, 90.2240],
+            "Chadshi": [22.9760, 90.1985],
+            "Rajarpur": [22.9820, 90.1920],
+            "Moktar Bazar": [22.9710, 90.1950],
+            "Changutia": [22.9680, 90.2050],
+            "basail bazar": [22.9590, 90.1880],
+            "Razihar Bazar": [22.9850, 90.1750],
+            "Rangta": [22.9790, 90.2100],
+            "Agoiljhara": [22.9645, 90.1485],
+            "Aguljhara bazar": [22.9645, 90.1485],
+            "rat khola": [22.9580, 90.1620],
+            "goila bazar": [22.9520, 90.1750],
+            "Ghosher Hat": [23.0120, 90.2150],
+            "Gosher Hat": [23.0120, 90.2150],
+            "Cotokstoll": [23.0050, 90.2210],
+            "Barthi Bazar": [23.0285, 90.2110],
+            "Medhakul bazar": [23.0190, 90.2040],
+            "Hosnabat": [22.9880, 90.2580],
+            "Pingolakathi": [22.9750, 90.2420],
+            "Borodi Bazar": [22.9820, 90.2510],
+            "Kutup Pur": [22.9950, 90.2650],
+            "Nalchira": [22.9650, 90.2680],
+            "Batajore": [22.9185, 90.2310],
+            "Kasemabat": [22.9420, 90.2280],
+            "Mahilara": [22.9310, 90.2295],
+            "Asokathi": [22.9540, 90.2230],
+            "Bilogram": [22.9480, 90.2150],
+            "Misripara": [22.9780, 90.2350],
+            "6 Gram": [22.9620, 90.1320],
+            "East Poysarhat": [22.9720, 90.1150],
+            "Poysarhat": [22.9700, 90.1100],
+            "Bagda": [22.9350, 90.1250],
+            "Nillkhola": [22.9810, 90.2260],
+            "Chandrahar": [22.9050, 90.2180],
+            "Sakhokathi": [22.9240, 90.2120],
+            "Agurpur": [22.9450, 90.2450],
+            "Sorikol": [22.8980, 90.2420],
+            "Dipok Ice": [22.9705, 90.1110]
+        };
+
+        // Preferred Serial Order of Areas (Starting from Torki Bandar & Gournadi)
+        const areaSerialPriority = [
+            "Torki Stand", "Sador Road", "Mohajon Potti", "Majhi Potti", "Mojid Goli", "School Road", "Raypotti", "Khayaghat",
+            "Gournadi Stand", "Gournadi Bas Stand", "Molla Bari", "Barakar Dokan", "Nimtala", "Asokathi", "Misripara", "Nillkhola",
+            "Ghosher Hat", "Gosher Hat", "Cotokstoll", "Barthi Bazar", "Medhakul bazar",
+            "Hosnabat", "Pingolakathi", "Borodi Bazar", "Nalchira", "Kutup Pur",
+            "Chadshi", "Rajarpur", "Moktar Bazar", "Changutia", "basail bazar", "Razihar Bazar", "Rangta",
+            "Batajore", "Kasemabat", "Mahilara", "Bilogram", "Chandrahar", "Sakhokathi", "Agurpur", "Sorikol",
+            "Agoiljhara", "Aguljhara bazar", "goila bazar", "rat khola", "Poysarhat", "East Poysarhat", "Bagda", "6 Gram"
+        ];
+
+        // Global State
+        let allShops = [];
+        let filteredShops = [];
+        let map = null;
+        let markersCluster = null;
+        let markerMap = {};
+        let isMobileMapVisible = false;
+        let baseShops = [];
+
+        // ==========================================
+        // 3. PARSE & NORMALIZE DATA
+        // ==========================================
+        function parseShopData(tsvText) {
+            const lines = tsvText.trim().split('\n');
+            const parsed = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const cols = lines[i].split('\t');
+                if (cols.length < 6) continue;
+
+                // Clean Shop Name
+                let shopName = (cols[0] || cols[3] || '').trim();
+                if (shopName.includes(';')) {
+                    shopName = shopName.split(';')[0].trim();
+                }
+
+                // Clean Phone Number
+                let rawPhone = (cols[5] || '').trim();
+                let displayPhone = rawPhone.replace(/^\+88/, '');
+                let dialPhone = rawPhone.startsWith('+') ? rawPhone : '+88' + displayPhone;
+
+                // Parse Address & Owner from Formatted Address & Notes
+                let rawAddr = (cols[7] || '').trim();
+                let notes = (cols[8] || '').trim();
+
+                let owner = '';
+                let route = '';
+                let subArea = '';
+
+                // Extract owner from Notes ("মালিক: ...")
+                const ownerMatch = notes.match(/মালিক:\s*([^;]+)/);
+                if (ownerMatch) {
+                    owner = ownerMatch[1].trim();
+                }
+
+                // Extract route from Notes ("রুট: ...")
+                const routeMatch = notes.match(/রুট:\s*([^;]+)/);
+                if (routeMatch) {
+                    route = routeMatch[1].trim();
+                }
+
+                // Handle slash-separated Address format like "Md. Juyal/Asokathi" or "A.B Siddik Clinik/Asokathi"
+                if (rawAddr.includes('/')) {
+                    const parts = rawAddr.split('/');
+                    const leftPart = parts[0].trim();
+                    const rightPart = parts[1].trim();
+                    subArea = rightPart;
+                    if (!owner && leftPart.toLowerCase() !== shopName.toLowerCase()) {
+                        owner = leftPart;
+                    }
+                } else if (rawAddr.includes(';')) {
+                    const parts = rawAddr.split(';').map(p => p.trim()).filter(Boolean);
+                    subArea = parts[0];
+                    if (!route && parts.length > 1) {
+                        route = parts[parts.length - 1];
+                    }
+                } else {
+                    subArea = rawAddr;
+                }
+
+                // Normalize Area Name for clean grouping
+                let normalizedArea = normalizeAreaName(subArea || route || 'গৌরনদী অঞ্চল');
+                let normalizedRoute = route ? normalizeAreaName(route) : normalizedArea;
+
+                // Get Coordinates with deterministic slight offset so markers don't overlap on exact same spot
+                const baseCoord = getCoordForArea(subArea, route);
+                const angle = (i * 137.5) * (Math.PI / 180);
+                const radius = 0.0004 + ((i % 15) * 0.00018);
+                const lat = baseCoord[0] + Math.cos(angle) * radius;
+                const lng = baseCoord[1] + Math.sin(angle) * radius;
+
+                parsed.push({
+                    id: i,
+                    name: shopName,
+                    phone: displayPhone,
+                    dialPhone: dialPhone,
+                    owner: owner || 'তথ্য নেই',
+                    area: normalizedArea,
+                    route: normalizedRoute,
+                    fullAddress: normalizedArea === normalizedRoute ? `${normalizedArea}, গৌরনদী, বরিশাল` : `${normalizedArea} (${normalizedRoute}), বরিশাল`,
+                    lat: lat,
+                    lng: lng,
+                    verified: false
+                });
+            }
+
+            return parsed;
+        }
+
+        function normalizeAreaName(name) {
+            if (!name) return 'অন্যান্য এলাকা';
+            const lower = name.toLowerCase().trim();
+            if (lower === 'gosher hat' || lower === 'ghosher hat') return 'Ghosher Hat';
+            if (lower === 'aguljhara bazar' || lower === 'agoiljhara') return 'Agoiljhara Bazar';
+            if (lower === 'gournadi stand' || lower === 'gournadi bas stand') return 'Gournadi Bus Stand';
+            if (lower === 'basail bazar') return 'Basail Bazar';
+            if (lower === 'goila bazar') return 'Goila Bazar';
+            if (lower === 'rat khola') return 'Rat Khola';
+            if (lower === 'medhakul bazar') return 'Medhakul Bazar';
+            if (lower === 'dipok ice') return 'Poysarhat';
+            // Capitalize first letter nicely
+            return name.charAt(0).toUpperCase() + name.slice(1);
+        }
+
+        function getAreaPriorityIndex(areaName) {
+            const idx = areaSerialPriority.findIndex(p => p.toLowerCase() === areaName.toLowerCase());
+            return idx === -1 ? 999 : idx;
+        }
+
+        function getCoordForArea(subArea, route) {
+            const keys = Object.keys(areaCoordinates);
+            if (subArea) {
+                const match = keys.find(k => k.toLowerCase() === subArea.toLowerCase());
+                if (match) return areaCoordinates[match];
+            }
+            if (route) {
+                const match = keys.find(k => k.toLowerCase() === route.toLowerCase());
+                if (match) return areaCoordinates[match];
+            }
+            // Default to Torki Bandar, Gournadi
+            return [22.9935, 90.2300];
+        }
+
+        // ==========================================
+        // 4. INITIALIZE LEAFLET MAP
+        // ==========================================
+        function initMap() {
+            map = L.map('map', {
+                zoomControl: false
+            }).setView([22.9750, 90.2150], 12);
+
+            L.control.zoom({ position: 'topright' }).addTo(map);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap | সালাম এন্টারপ্রাইজ'
+            }).addTo(map);
+
+            markersCluster = L.markerClusterGroup({
+                maxClusterRadius: 42,
+                spiderfyOnMaxZoom: true,
+                showCoverageOnHover: false
+            });
+            map.addLayer(markersCluster);
+        }
+
+        // ==========================================
+        // 5. POPULATE ROUTE FILTER & RENDER UI
+        // ==========================================
+        function populateAreaDropdown(shops) {
+            const areaSelect = document.getElementById('areaFilter');
+            const areaCounts = {};
+            const orderedAreas = [];
+
+            shops.forEach(shop => {
+                if (!areaCounts[shop.area]) {
+                    areaCounts[shop.area] = 0;
+                    orderedAreas.push(shop.area);
+                }
+                areaCounts[shop.area]++;
+            });
+
+            areaSelect.innerHTML = `<option value="ALL">সকল ঠিকানা / এলাকা (${shops.length}টি দোকান)</option>`;
+            orderedAreas.forEach((area, idx) => {
+                const option = document.createElement('option');
+                option.value = area;
+                option.textContent = `${idx + 1}. ${area} (${areaCounts[area]}টি দোকান)`;
+                areaSelect.appendChild(option);
+            });
+        }
+
+        function renderShopsAndMarkers(shopsToRender) {
+            const container = document.getElementById('shopListContainer');
+            container.innerHTML = '';
+            markersCluster.clearLayers();
+            markerMap = {};
+
+            document.getElementById('totalShopCount').textContent = allShops.length;
+            updateSummary(shopsToRender);
+
+            if (shopsToRender.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4 bg-white rounded-2xl border border-slate-200">
+                        <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
+                            <i class="fa-solid fa-store-slash"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-700">কোনো দোকান পাওয়া যায়নি</h3>
+                        <p class="text-xs text-slate-500 mt-1">অন্য নাম, ফোন নাম্বার বা এলাকা দিয়ে আবার চেষ্টা করুন।</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Group shops by Address/Area in Serial Order
+            const groups = [];
+            let currentGroup = null;
+
+            shopsToRender.forEach(shop => {
+                if (!currentGroup || (!nearMode && currentGroup.area !== shop.area)) {
+                    currentGroup = {
+                        area: nearMode ? 'আপনার কাছ থেকে দূরত্ব অনুযায়ী' : shop.area,
+                        route: nearMode ? 'আপনার কাছ থেকে দূরত্ব অনুযায়ী' : shop.route,
+                        shops: []
+                    };
+                    groups.push(currentGroup);
+                }
+                currentGroup.shops.push(shop);
+            });
+
+            const markersToAdd = [];
+
+            groups.forEach((group, groupIdx) => {
+                // Address Section Header
+                const groupWrapper = document.createElement('div');
+                groupWrapper.className = 'space-y-2';
+
+                const headerEl = document.createElement('div');
+                headerEl.className = 'sticky top-0 z-10 bg-emerald-50/95 backdrop-blur-sm border border-emerald-200/80 px-3 py-2 rounded-xl flex items-center justify-between shadow-sm';
+                headerEl.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs font-bold flex items-center justify-center shadow-sm">
+                            ${groupIdx + 1}
+                        </span>
+                        <div>
+                            <h2 class="text-xs sm:text-sm font-bold text-emerald-950 leading-tight">${escapeHTML(group.area)}</h2>
+                            ${group.route !== group.area ? `<span class="text-[10px] text-emerald-700 font-medium">রুট: ${escapeHTML(group.route)}</span>` : ''}
+                        </div>
+                    </div>
+                    <span class="text-[11px] font-bold bg-white text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                        ${group.shops.length} টি
+                    </span>
+                `;
+                groupWrapper.appendChild(headerEl);
+
+                // Shop Cards inside this Address Group
+                group.shops.forEach(shop => {
+                    const reviewCount = getReviews(shop.id).length;
+                    const pendingCount = pendingOrders(shop.id);
+                    const visited = visitedToday(shop.id);
+                    const card = document.createElement('div');
+                    card.id = `shop-card-${shop.id}`;
+                    card.className = 'bg-white hover:bg-emerald-50/40 border border-slate-200 hover:border-emerald-400 rounded-2xl p-3 shadow-sm transition-all cursor-pointer group';
+                    card.onclick = (e) => {
+                        // Prevent map focus if user clicked Call or Copy button directly
+                        if (e.target.closest('a') || e.target.closest('button')) return;
+                        focusShopOnMap(shop.id);
+                    };
+
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2.5">
+                            <div class="flex items-start gap-2.5 min-w-0">
+                                <!-- Serial Badge -->
+                                <div class="w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-emerald-600 text-slate-700 group-hover:text-white font-bold text-xs flex items-center justify-center shrink-0 transition-colors mt-0.5">
+                                    #${shop.serial}
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="text-sm sm:text-base font-bold text-slate-800 group-hover:text-emerald-800 truncate">
+                                        ${escapeHTML(shop.name)}
+                                    </h3>
+                                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-slate-600">
+                                        <span class="flex items-center gap-1">
+                                            <i class="fa-solid fa-user text-slate-400 text-[11px]"></i>
+                                            <span class="truncate max-w-[140px]">${escapeHTML(shop.owner)}</span>
+                                        </span>
+                                        <span class="flex items-center gap-1 text-emerald-700 font-medium">
+                                            <i class="fa-solid fa-location-dot text-emerald-500 text-[11px]"></i>
+                                            <span>${escapeHTML(shop.area)}</span>
+                                        </span>
+                                        ${shop.verified ? '<span class="flex items-center gap-1 text-sky-700 font-semibold"><i class="fa-solid fa-circle-check text-sky-500 text-[11px]"></i><span>ভেরিফায়েড</span></span>' : ''}
+                                        ${shop.distKm != null ? `<span class="flex items-center gap-1 text-indigo-700 font-bold" title="${shop.verified ? 'সঠিক পিন থেকে দূরত্ব' : 'আনুমানিক দূরত্ব (পিন ভেরিফায়েড নয়)'}"><i class="fa-solid fa-route text-[10px]"></i><span>${shop.verified ? '' : '~'}${fmtDistance(shop.distKm)}</span></span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Phone & Quick Actions Footer -->
+                        <div class="mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs sm:text-sm font-mono font-bold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-lg">
+                                    ${escapeHTML(shop.phone)}
+                                </span>
+                                <button onclick="copyPhoneNumber('${escapeHTML(shop.phone)}')" title="নাম্বার কপি করুন" 
+                                    class="p-1.5 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">
+                                    <i class="fa-regular fa-copy text-xs"></i>
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="focusShopOnMap(${shop.id})" 
+                                    class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl text-xs font-semibold flex items-center gap-1 transition">
+                                    <i class="fa-solid fa-location-crosshairs"></i>
+                                    <span>ম্যাপ</span>
+                                </button>
+                                <a href="tel:${escapeHTML(shop.dialPhone)}" 
+                                    class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm transition">
+                                    <i class="fa-solid fa-phone"></i>
+                                    <span>কল</span>
+                                </a>
+                                <a href="${waLink(shop)}" target="_blank" rel="noopener noreferrer" title="হোয়াটসঅ্যাপ"
+                                    class="px-2.5 py-1.5 bg-green-500 hover:bg-green-600 text-white rounded-xl text-xs font-bold flex items-center shadow-sm transition">
+                                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Status Row -->
+                        <div class="mt-2 flex items-center justify-between gap-2 text-[11px]">
+                            ${visitStatusHTML(shop.id)}
+                            ${balanceChipHTML(shop.id)}
+                        </div>
+
+                        <!-- Action Grid -->
+                        <div class="mt-2 grid grid-cols-6 gap-1">
+                            ${cardActionBtn(`toggleVisit(${shop.id})`, visited ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle-check', visited ? 'হয়েছে' : 'ভিজিট', visited ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100', '', 'আজ ভিজিট হয়েছে — টিক দিন / তুলে নিন')}
+                            ${cardActionBtn(`openDuesModal(${shop.id})`, 'fa-solid fa-wallet', 'বাকি', 'bg-red-50 border-red-200 text-red-700 hover:bg-red-100', '', 'বাকি / জমার হিসাব')}
+                            ${cardActionBtn(`openOrdersModal(${shop.id})`, 'fa-solid fa-boxes-stacked', 'অর্ডার', 'bg-violet-50 border-violet-200 text-violet-700 hover:bg-violet-100', badgeSpan(pendingCount, 'bg-violet-600', ''), 'অর্ডার নোট')}
+                            ${cardActionBtn(`openReviewModal(${shop.id})`, 'fa-solid fa-comment-dots', 'রিভিউ', 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100', badgeSpan(reviewCount, 'bg-amber-500', `rev-count-${shop.id}`), 'রিভিউ')}
+                            ${cardActionBtn(`startShopPinEdit(${shop.id})`, 'fa-solid fa-location-dot', shop.verified ? 'পিন ✓' : 'পিন', 'bg-sky-50 border-sky-200 text-sky-700 hover:bg-sky-100', '', 'সঠিক লোকেশনের পিন সেট করুন')}
+                            ${cardActionBtn(`openEditShopModal(${shop.id})`, 'fa-solid fa-pen', 'এডিট', 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100', '', 'তথ্য এডিট')}
+                        </div>
+                    `;
+                    groupWrapper.appendChild(card);
+
+                    // Create Custom Serial Pin Marker for Map
+                    const pinIcon = L.divIcon({
+                        className: 'custom-div-icon',
+                        html: `
+                            <div style="background: ${shop.verified ? 'linear-gradient(135deg, #0369a1, #2563eb)' : 'linear-gradient(135deg, #047857, #0d9488)'}; color: white; border: 2px solid #ffffff; border-radius: 9999px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+                                ${shop.serial}
+                            </div>
+                        `,
+                        iconSize: [30, 30],
+                        iconAnchor: [15, 15],
+                        popupAnchor: [0, -14]
+                    });
+
+                    const marker = L.marker([shop.lat, shop.lng], { icon: pinIcon });
+                    const googleMapsUrl = shop.verified
+                        ? `https://www.google.com/maps/search/?api=1&query=${shop.lat},${shop.lng}`
+                        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.name + ' ' + shop.area + ' Gournadi Barishal')}`;
+
+                    marker.bindPopup(`
+                        <div class="min-w-[210px]">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="bg-emerald-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">সিরিয়াল #${shop.serial}</span>
+                                <span class="text-[11px] font-semibold text-emerald-700">${escapeHTML(shop.area)}</span>
+                            </div>
+                            <h4 class="font-bold text-slate-900 text-sm leading-snug">${escapeHTML(shop.name)}</h4>
+                            ${shop.verified ? '<p class="text-[11px] font-semibold text-sky-700 mt-0.5"><i class="fa-solid fa-circle-check mr-1"></i>ভেরিফায়েড লোকেশন</p>' : ''}
+                            <p class="text-xs text-slate-600 mt-1"><i class="fa-solid fa-user text-slate-400 mr-1"></i> মালিক: ${escapeHTML(shop.owner)}</p>
+                            <p class="text-xs font-mono font-bold text-slate-800 mt-1"><i class="fa-solid fa-phone text-emerald-600 mr-1"></i> ${escapeHTML(shop.phone)}</p>
+                            <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center gap-2">
+                                <a href="tel:${escapeHTML(shop.dialPhone)}" class="flex-1 text-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-1.5 px-2 rounded-lg transition">
+                                    <i class="fa-solid fa-phone mr-1"></i> কল করুন
+                                </a>
+                                <a href="${googleMapsUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs py-1.5 px-2 rounded-lg transition">
+                                    <i class="fa-solid fa-diamond-turn-right mr-1"></i> গুগল ম্যাপ
+                                </a>
+                            </div>
+                            <div class="mt-2 flex items-center gap-2">
+                                <button onclick="startShopPinEdit(${shop.id})" class="flex-1 text-center bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs py-1.5 px-2 rounded-lg transition">
+                                    <i class="fa-solid fa-location-dot mr-1"></i> ${shop.verified ? 'পিন আবার ঠিক' : 'পিন ঠিক'}
+                                </button>
+                                <button onclick="openReviewModal(${shop.id})" class="flex-1 text-center bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs py-1.5 px-2 rounded-lg transition">
+                                    <i class="fa-solid fa-comment-dots mr-1"></i> রিভিউ
+                                </button>
+                            </div>
+                        </div>
+                    `);
+
+                    markerMap[shop.id] = marker;
+                    markersToAdd.push(marker);
+                });
+
+                container.appendChild(groupWrapper);
+            });
+
+            markersCluster.addLayers(markersToAdd);
+        }
+
+        // ==========================================
+        // 6. INTERACTIONS: SEARCH, FILTER, MAP FOCUS & MOBILE TOGGLE
+        // ==========================================
+        function applyFilters() {
+            purgeExpiredReviews();
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const selectedArea = document.getElementById('areaFilter').value;
+            const selectedRoute = document.getElementById('routeFilter').value;
+
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (query.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            const useNear = nearMode && userPos;
+            allShops.forEach(s => { s.distKm = useNear ? haversineKm(userPos.lat, userPos.lng, s.lat, s.lng) : null; });
+
+            filteredShops = allShops.filter(shop => {
+                const matchesArea = selectedArea === 'ALL' || shop.area === selectedArea;
+                const matchesRoute = selectedRoute === 'ALL' || shop.route === selectedRoute;
+                const matchesQuery = !query ||
+                    shop.name.toLowerCase().includes(query) ||
+                    shop.phone.includes(query) ||
+                    shop.owner.toLowerCase().includes(query) ||
+                    shop.area.toLowerCase().includes(query) ||
+                    shop.route.toLowerCase().includes(query) ||
+                    String(shop.serial) === query;
+                if (!(matchesArea && matchesRoute && matchesQuery)) return false;
+
+                if (quickFilter === 'due') return dueBalance(shop.id) > 0;
+                if (quickFilter === 'orders') return pendingOrders(shop.id) > 0;
+                if (quickFilter === 'notvisited') return !visitedToday(shop.id);
+                return true;
+            });
+
+            if (useNear) filteredShops.sort((a, b) => a.distKm - b.distKm);
+            renderShopsAndMarkers(filteredShops);
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            applyFilters();
+        }
+
+        function resetAllFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('areaFilter').value = 'ALL';
+            document.getElementById('routeFilter').value = 'ALL';
+            store.todayRoute = null;
+            saveStore();
+            quickFilter = 'all';
+            if (nearMode) { nearMode = false; clearUserMarker(); }
+            updateChipStyles();
+            applyFilters();
+            fitAllMarkers();
+        }
+
+        function focusShopOnMap(shopId) {
+            const shop = allShops.find(s => s.id === shopId);
+            const marker = markerMap[shopId];
+            if (!shop || !marker) return;
+
+            // Highlight selected card in list
+            document.querySelectorAll('#shopListContainer > div > div.border-emerald-500').forEach(el => {
+                el.classList.remove('border-emerald-500', 'ring-2', 'ring-emerald-200', 'bg-emerald-50/60');
+            });
+            const cardEl = document.getElementById(`shop-card-${shopId}`);
+            if (cardEl) {
+                cardEl.classList.add('border-emerald-500', 'ring-2', 'ring-emerald-200', 'bg-emerald-50/60');
+            }
+
+            // Switch to map view automatically on mobile screens
+            if (window.innerWidth < 768 && !isMobileMapVisible) {
+                toggleMobileView();
+            }
+
+            setTimeout(() => {
+                map.invalidateSize();
+                markersCluster.zoomToShowLayer(marker, () => {
+                    map.setView([shop.lat, shop.lng], 16, { animate: true });
+                    marker.openPopup();
+                });
+            }, 120);
+        }
+
+        function fitAllMarkers() {
+            if (markersCluster && markersCluster.getLayers().length > 0) {
+                map.fitBounds(markersCluster.getBounds(), { padding: [30, 30] });
+            }
+        }
+
+        function toggleMobileView() {
+            const listSection = document.getElementById('listSection');
+            const mapSection = document.getElementById('mapSection');
+            const toggleIcon = document.getElementById('mobileToggleIcon');
+            const toggleText = document.getElementById('mobileToggleText');
+
+            isMobileMapVisible = !isMobileMapVisible;
+
+            if (isMobileMapVisible) {
+                listSection.classList.add('hidden');
+                mapSection.classList.remove('hidden');
+                toggleIcon.className = 'fa-solid fa-list-ol';
+                toggleText.textContent = 'তালিকা দেখুন';
+                setTimeout(() => {
+                    map.invalidateSize();
+                }, 100);
+            } else {
+                mapSection.classList.add('hidden');
+                listSection.classList.remove('hidden');
+                toggleIcon.className = 'fa-solid fa-map-location-dot';
+                toggleText.textContent = 'ম্যাপ দেখুন';
+            }
+        }
+
+        function copyPhoneNumber(phone) {
+            const tempInput = document.createElement('input');
+            tempInput.value = phone;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`নাম্বার কপি হয়েছে: ${phone}`);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+
+        // ==========================================
+        // 7. SAVED DATA (পিন, নতুন দোকান, রিভিউ) — ব্রাউজারে সেভ হয়
+        // ==========================================
+        const STORE_KEY = 'salam_enterprise_torki_v1';
+        const REVIEW_DAYS = 30;
+        const DAY_MS = 86400000;
+        let store = { custom: [], overrides: {}, edits: {}, reviews: {}, dues: {}, visits: {}, orders: {}, settings: { dark: false, waMessage: '', lastBackup: 0 }, todayRoute: null };
+        let storageWarned = false;
+
+        function loadStore() {
+            try {
+                const raw = localStorage.getItem(STORE_KEY);
+                if (!raw) return;
+                applyStoreData(JSON.parse(raw));
+            } catch (e) { /* storage unavailable or corrupted: start empty */ }
+        }
+
+        function applyStoreData(d) {
+            if (!d || typeof d !== 'object') return;
+            const obj = v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+            store.custom = Array.isArray(d.custom) ? d.custom : [];
+            store.overrides = obj(d.overrides);
+            store.edits = obj(d.edits);
+            store.reviews = obj(d.reviews);
+            store.dues = obj(d.dues);
+            store.visits = obj(d.visits);
+            store.orders = obj(d.orders);
+            store.settings = Object.assign({ dark: false, waMessage: '', lastBackup: 0 }, obj(d.settings));
+            store.todayRoute = (d.todayRoute && d.todayRoute.date) ? d.todayRoute : null;
+        }
+
+        function saveStore() {
+            try {
+                localStorage.setItem(STORE_KEY, JSON.stringify(store));
+            } catch (e) {
+                if (!storageWarned) {
+                    storageWarned = true;
+                    showToast('ব্রাউজার স্টোরেজ বন্ধ — পরিবর্তন সেভ থাকবে না');
+                }
+            }
+        }
+
+        function toBn(n) {
+            return String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+        }
+
+        function bnToEn(str) {
+            return String(str || '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+        }
+
+        // মূল ডেটা + নতুন দোকান + ভেরিফায়েড পিন মিলিয়ে সিরিয়াল সাজানো
+        function buildShops() {
+            const list = [];
+            baseShops.forEach(shop => {
+                const copy = { ...shop };
+                const ed = store.edits[shop.id];
+                if (ed) applyShopEdit(copy, ed);
+                copy.edited = !!ed;
+                const o = store.overrides[shop.id];
+                if (o && isFinite(o.lat) && isFinite(o.lng)) {
+                    copy.lat = o.lat;
+                    copy.lng = o.lng;
+                    copy.verified = true;
+                }
+                list.push(copy);
+            });
+            store.custom.forEach(c => list.push({ ...c, isCustom: true }));
+
+            list.sort((a, b) => {
+                const idxA = getAreaPriorityIndex(a.area);
+                const idxB = getAreaPriorityIndex(b.area);
+                if (idxA !== idxB) return idxA - idxB;
+                const areaCompare = a.area.localeCompare(b.area, 'en', { sensitivity: 'base' });
+                if (areaCompare !== 0) return areaCompare;
+                return a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
+            });
+            list.forEach((shop, i) => { shop.serial = i + 1; });
+            return list;
+        }
+
+        // তালিকা নতুন করে সাজানো (ফিল্টার ও স্ক্রল ঠিক রেখে)
+        function refreshShops() {
+            const listEl = document.getElementById('shopListContainer');
+            const top = listEl.scrollTop;
+            const sel = document.getElementById('areaFilter');
+            const prevArea = sel.value;
+            allShops = buildShops();
+            populateAreaDropdown(allShops);
+            populateRouteDropdown(allShops);
+            sel.value = [...sel.options].some(o => o.value === prevArea) ? prevArea : 'ALL';
+            fillAreaDatalist();
+            applyFilters();
+            listEl.scrollTop = top;
+        }
+
+        function fillAreaDatalist() {
+            const dl = document.getElementById('areaList');
+            if (!dl) return;
+            const seen = new Set();
+            dl.innerHTML = '';
+            allShops.forEach(s => {
+                if (seen.has(s.area)) return;
+                seen.add(s.area);
+                const opt = document.createElement('option');
+                opt.value = s.area;
+                dl.appendChild(opt);
+            });
+        }
+
+        // ==========================================
+        // 8. পিন ঠিক / লোকেশন সেট
+        // ==========================================
+        let pinEdit = null;
+
+        function redPinIcon() {
+            return L.divIcon({
+                className: 'custom-div-icon',
+                html: '<div style="width:38px;height:38px;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 4px 5px rgba(0,0,0,0.4));"><i class="fa-solid fa-location-dot" style="color:#dc2626;font-size:38px;line-height:1;"></i></div>',
+                iconSize: [38, 38],
+                iconAnchor: [19, 38]
+            });
+        }
+
+        function ensureMapVisible() {
+            if (window.innerWidth < 768 && !isMobileMapVisible) toggleMobileView();
+        }
+
+        function startPinEdit(opts) {
+            endPinEdit();
+            ensureMapVisible();
+            map.closePopup();
+
+            const marker = L.marker([opts.lat, opts.lng], {
+                icon: redPinIcon(),
+                draggable: true,
+                zIndexOffset: 10000
+            }).addTo(map);
+            marker.on('drag', updatePinCoordText);
+            marker.on('dragend', updatePinCoordText);
+
+            pinEdit = { marker, onSave: opts.onSave, onCancel: opts.onCancel };
+            document.getElementById('pinEditTitle').textContent = opts.title;
+            document.getElementById('pinEditPanel').classList.remove('hidden');
+            updatePinCoordText();
+
+            setTimeout(() => {
+                map.invalidateSize();
+                map.setView([opts.lat, opts.lng], opts.zoom || 17, { animate: true });
+            }, 150);
+        }
+
+        function updatePinCoordText() {
+            if (!pinEdit) return;
+            const p = pinEdit.marker.getLatLng();
+            document.getElementById('pinEditCoords').textContent = `${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}`;
+        }
+
+        function endPinEdit() {
+            if (!pinEdit) return;
+            map.removeLayer(pinEdit.marker);
+            pinEdit = null;
+            document.getElementById('pinEditPanel').classList.add('hidden');
+            const btn = document.getElementById('pinGpsBtn');
+            btn.disabled = false;
+        }
+
+        function pinSave() {
+            if (!pinEdit) return;
+            const p = pinEdit.marker.getLatLng();
+            const cb = pinEdit.onSave;
+            endPinEdit();
+            if (cb) cb(p.lat, p.lng);
+        }
+
+        function pinCancel() {
+            const cb = pinEdit && pinEdit.onCancel;
+            endPinEdit();
+            if (cb) cb();
+        }
+
+        function getGPS(onOk, onFail) {
+            if (!navigator.geolocation) {
+                showToast('এই ডিভাইসে GPS সাপোর্ট নেই');
+                onFail && onFail();
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                pos => onOk(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy),
+                () => {
+                    showToast('GPS পাওয়া যায়নি — লোকেশন পারমিশন চালু করুন');
+                    onFail && onFail();
+                },
+                { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+            );
+        }
+
+        function pinUseGPS() {
+            if (!pinEdit) return;
+            const btn = document.getElementById('pinGpsBtn');
+            btn.disabled = true;
+            getGPS((lat, lng, acc) => {
+                btn.disabled = false;
+                if (!pinEdit) return;
+                pinEdit.marker.setLatLng([lat, lng]);
+                map.setView([lat, lng], 18, { animate: true });
+                updatePinCoordText();
+                showToast(`বর্তমান GPS বসানো হয়েছে (±${toBn(Math.round(acc))} মিটার)`);
+            }, () => { btn.disabled = false; });
+        }
+
+        function startShopPinEdit(id) {
+            const shop = allShops.find(s => s.id === id);
+            if (!shop) return;
+            startPinEdit({
+                title: `${shop.name} — পিন ঠিক করুন`,
+                lat: shop.lat,
+                lng: shop.lng,
+                zoom: 17,
+                onSave: (lat, lng) => saveShopLocation(id, lat, lng)
+            });
+        }
+
+        function saveShopLocation(id, lat, lng) {
+            const shop = allShops.find(s => s.id === id);
+            if (!shop) return;
+            if (shop.isCustom) {
+                const c = store.custom.find(x => x.id === id);
+                if (c) { c.lat = lat; c.lng = lng; c.verified = true; }
+            } else {
+                store.overrides[id] = { lat, lng };
+            }
+            saveStore();
+            refreshShops();
+            showToast('লোকেশন সেভ হয়েছে — ভেরিফায়েড পিন (নীল)');
+            focusShopOnMap(id);
+        }
+
+        // ==========================================
+        // 9. নতুন দোকান যোগ
+        // ==========================================
+        let newShopDraft = { lat: null, lng: null };
+
+        function updateNsLoc() {
+            const el = document.getElementById('ns_locStatus');
+            if (newShopDraft.lat !== null) {
+                el.innerHTML = `<i class="fa-solid fa-circle-check text-sky-600 mr-1"></i><span class="text-sky-700 font-semibold">পিন সেট হয়েছে</span> <span class="font-mono text-[11px] text-slate-400">(${newShopDraft.lat.toFixed(5)}, ${newShopDraft.lng.toFixed(5)})</span>`;
+            } else {
+                el.textContent = 'পিন সেট হয়নি — না বসালে এলাকার আনুমানিক লোকেশন ব্যবহার হবে। পরে "পিন ঠিক" দিয়ে ঠিক করা যাবে।';
+            }
+        }
+
+        function openAddShopModal() {
+            ['ns_name', 'ns_owner', 'ns_phone', 'ns_area'].forEach(id => { document.getElementById(id).value = ''; });
+            newShopDraft = { lat: null, lng: null };
+            updateNsLoc();
+            showAddShopModal();
+            setTimeout(() => document.getElementById('ns_name').focus(), 50);
+        }
+
+        function showAddShopModal() {
+            document.getElementById('addShopModal').classList.remove('hidden');
+        }
+
+        function closeAddShopModal() {
+            document.getElementById('addShopModal').classList.add('hidden');
+        }
+
+        function newShopPickOnMap() {
+            const area = document.getElementById('ns_area').value.trim();
+            let lat = newShopDraft.lat, lng = newShopDraft.lng, zoom = 17;
+            if (lat === null) {
+                const key = Object.keys(areaCoordinates).find(k => k.toLowerCase() === area.toLowerCase());
+                if (key) {
+                    [lat, lng] = areaCoordinates[key];
+                    zoom = 16;
+                } else {
+                    const c = map.getCenter();
+                    lat = c.lat; lng = c.lng;
+                    zoom = Math.max(map.getZoom(), 14);
+                }
+            }
+            closeAddShopModal();
+            startPinEdit({
+                title: 'নতুন দোকানের পিন বসান',
+                lat, lng, zoom,
+                onSave: (la, ln) => { newShopDraft = { lat: la, lng: ln }; updateNsLoc(); showAddShopModal(); },
+                onCancel: () => showAddShopModal()
+            });
+        }
+
+        function newShopUseGPS() {
+            const btn = document.getElementById('ns_gpsBtn');
+            btn.disabled = true;
+            getGPS((lat, lng, acc) => {
+                btn.disabled = false;
+                newShopDraft = { lat, lng };
+                updateNsLoc();
+                showToast(`বর্তমান GPS নেওয়া হয়েছে (±${toBn(Math.round(acc))} মিটার)`);
+            }, () => { btn.disabled = false; });
+        }
+
+        function submitNewShop() {
+            const name = document.getElementById('ns_name').value.trim();
+            const owner = document.getElementById('ns_owner').value.trim();
+            const phoneRaw = document.getElementById('ns_phone').value;
+            const areaRaw = document.getElementById('ns_area').value.trim();
+
+            if (!name) { showToast('দোকানের নাম লিখুন'); return; }
+
+            let digits = bnToEn(phoneRaw).replace(/\D/g, '');
+            if (digits.startsWith('880')) digits = digits.slice(2);
+            if (digits.length === 10 && digits.startsWith('1')) digits = '0' + digits;
+            if (digits.length < 6) { showToast('সঠিক ফোন নাম্বার দিন'); return; }
+
+            if (!areaRaw) { showToast('এলাকা / ঠিকানা লিখুন'); return; }
+
+            if (allShops.some(s => s.phone === digits) &&
+                !confirm('এই নাম্বারে আগে থেকেই একটি দোকান আছে। তবুও যোগ করবেন?')) return;
+
+            const existing = allShops.find(s => s.area.toLowerCase() === areaRaw.toLowerCase());
+            const area = existing ? existing.area : normalizeAreaName(areaRaw);
+            const route = existing ? existing.route : area;
+
+            let lat, lng, verified;
+            if (newShopDraft.lat !== null) {
+                lat = newShopDraft.lat; lng = newShopDraft.lng; verified = true;
+            } else {
+                const base = getCoordForArea(area, route);
+                const angle = Math.random() * Math.PI * 2;
+                const radius = 0.0004 + Math.random() * 0.002;
+                lat = base[0] + Math.cos(angle) * radius;
+                lng = base[1] + Math.sin(angle) * radius;
+                verified = false;
+            }
+
+            const id = Date.now() + Math.floor(Math.random() * 1000);
+            store.custom.push({
+                id,
+                name,
+                phone: digits,
+                dialPhone: '+88' + digits,
+                owner: owner || 'তথ্য নেই',
+                area,
+                route,
+                fullAddress: area === route ? `${area}, গৌরনদী, বরিশাল` : `${area} (${route}), বরিশাল`,
+                lat, lng, verified
+            });
+            saveStore();
+            closeAddShopModal();
+
+            document.getElementById('searchInput').value = '';
+            quickFilter = 'all';
+            updateChipStyles();
+            document.getElementById('routeFilter').value = 'ALL';
+            refreshShops();
+            document.getElementById('areaFilter').value = area;
+            applyFilters();
+
+            const added = allShops.find(s => s.id === id);
+            showToast(`"${name}" সিরিয়াল #${toBn(added ? added.serial : '')}-এ যোগ হয়েছে`);
+            focusShopOnMap(id);
+            setTimeout(() => {
+                const card = document.getElementById(`shop-card-${id}`);
+                if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 250);
+        }
+
+        function deleteCustomShop(id) {
+            const shop = allShops.find(s => s.id === id);
+            if (!shop || !shop.isCustom) return;
+            if (!confirm(`"${shop.name}" দোকানটি মুছে ফেলবেন?`)) return;
+            store.custom = store.custom.filter(c => c.id !== id);
+            delete store.reviews[id];
+            saveStore();
+            refreshShops();
+            showToast('দোকান মুছে ফেলা হয়েছে');
+        }
+
+        // ==========================================
+        // 10. ৩০ দিনের অটো-ডিলিট রিভিউ
+        // ==========================================
+        const REVIEW_TAGS = ['মালিকের ব্যবহার', 'লেনদেন', 'অর্ডার দিয়ে মাল না রাখা', 'অন্যান্য'];
+        let reviewShopId = null;
+        let reviewTag = REVIEW_TAGS[0];
+
+        function purgeExpiredReviews() {
+            const now = Date.now();
+            let changed = false;
+            Object.keys(store.reviews).forEach(k => {
+                const arr = Array.isArray(store.reviews[k]) ? store.reviews[k] : [];
+                const keep = arr.filter(r => now - r.ts < REVIEW_DAYS * DAY_MS);
+                if (keep.length !== arr.length) changed = true;
+                if (keep.length) store.reviews[k] = keep;
+                else delete store.reviews[k];
+            });
+            if (changed) saveStore();
+            return changed;
+        }
+
+        function getReviews(shopId) {
+            return (store.reviews[shopId] || []).slice().sort((a, b) => b.ts - a.ts);
+        }
+
+        function reviewDaysLeft(r) {
+            return Math.max(0, Math.ceil((r.ts + REVIEW_DAYS * DAY_MS - Date.now()) / DAY_MS));
+        }
+
+        function updateReviewBadge(shopId) {
+            const el = document.getElementById(`rev-count-${shopId}`);
+            if (!el) return;
+            const n = getReviews(shopId).length;
+            el.textContent = n ? toBn(n) : '';
+            el.classList.toggle('hidden', !n);
+        }
+
+        function openReviewModal(shopId) {
+            const shop = allShops.find(s => s.id === shopId);
+            if (!shop) return;
+            purgeExpiredReviews();
+            reviewShopId = shopId;
+            reviewTag = REVIEW_TAGS[0];
+            document.getElementById('rv_shopName').textContent = `#${shop.serial} · ${shop.name} · ${shop.area}`;
+            document.getElementById('rv_text').value = '';
+            renderReviewTags();
+            renderReviewList();
+            document.getElementById('reviewModal').classList.remove('hidden');
+        }
+
+        function closeReviewModal() {
+            document.getElementById('reviewModal').classList.add('hidden');
+            reviewShopId = null;
+        }
+
+        function renderReviewTags() {
+            document.getElementById('rv_tags').innerHTML = REVIEW_TAGS.map((t, i) => {
+                const active = t === reviewTag;
+                return `<button onclick="selectReviewTag(${i})" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${active ? 'bg-amber-500 border-amber-500 text-white' : 'bg-white border-slate-300 text-slate-600 hover:border-amber-400'}">${escapeHTML(t)}</button>`;
+            }).join('');
+        }
+
+        function selectReviewTag(i) {
+            reviewTag = REVIEW_TAGS[i];
+            renderReviewTags();
+        }
+
+        function renderReviewList() {
+            const box = document.getElementById('rv_list');
+            const list = getReviews(reviewShopId);
+            if (!list.length) {
+                box.innerHTML = '<div class="text-center text-xs text-slate-400 py-4">এই দোকানের কোনো রিভিউ নেই।</div>';
+                return;
+            }
+            box.innerHTML = list.map(r => {
+                const left = reviewDaysLeft(r);
+                const pct = Math.max(4, Math.round((left / REVIEW_DAYS) * 100));
+                const tone = left <= 5
+                    ? { text: 'text-red-600', bar: 'bg-red-500', border: 'border-red-200' }
+                    : left <= 15
+                        ? { text: 'text-amber-600', bar: 'bg-amber-500', border: 'border-amber-200' }
+                        : { text: 'text-emerald-600', bar: 'bg-emerald-500', border: 'border-slate-200' };
+                const d = new Date(r.ts);
+                const dateBn = `${toBn(d.getDate())}/${toBn(d.getMonth() + 1)}/${toBn(d.getFullYear())}`;
+                return `
+                    <div class="rounded-2xl border ${tone.border} bg-white p-3 shadow-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHTML(r.tag || 'অন্যান্য')}</span>
+                            <span class="text-[11px] font-bold ${tone.text}"><i class="fa-regular fa-hourglass-half mr-1"></i>${toBn(left)} দিন বাকি</span>
+                        </div>
+                        <p class="text-sm text-slate-800 mt-2 whitespace-pre-wrap break-words">${escapeHTML(r.text)}</p>
+                        <div class="mt-2 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${tone.bar}" style="width:${pct}%"></div></div>
+                        <div class="flex items-center justify-between mt-2 text-[11px] text-slate-400">
+                            <span>লেখা হয়েছে: ${dateBn}</span>
+                            <button onclick="deleteReview('${r.id}')" class="text-red-500 hover:text-red-700 font-semibold">মুছুন</button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function addReview() {
+            if (reviewShopId === null) return;
+            const text = document.getElementById('rv_text').value.trim();
+            if (!text) { showToast('রিভিউ লিখুন'); return; }
+            if (!store.reviews[reviewShopId]) store.reviews[reviewShopId] = [];
+            store.reviews[reviewShopId].push({
+                id: 'r' + Date.now() + Math.floor(Math.random() * 1000),
+                text,
+                tag: reviewTag,
+                ts: Date.now()
+            });
+            saveStore();
+            document.getElementById('rv_text').value = '';
+            renderReviewList();
+            updateReviewBadge(reviewShopId);
+            showToast('রিভিউ সেভ হয়েছে — ৩০ দিন পর মুছে যাবে');
+        }
+
+        function deleteReview(rid) {
+            if (reviewShopId === null) return;
+            if (!confirm('এই রিভিউ মুছে ফেলবেন?')) return;
+            const arr = store.reviews[reviewShopId] || [];
+            const keep = arr.filter(r => r.id !== rid);
+            if (keep.length) store.reviews[reviewShopId] = keep;
+            else delete store.reviews[reviewShopId];
+            saveStore();
+            renderReviewList();
+            updateReviewBadge(reviewShopId);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const modals = [
+                ['reviewModal', closeReviewModal], ['duesModal', closeDuesModal], ['ordersModal', closeOrdersModal],
+                ['editShopModal', closeEditShopModal], ['addShopModal', closeAddShopModal]
+            ];
+            for (const [id, fn] of modals) {
+                if (!document.getElementById(id).classList.contains('hidden')) { fn(); return; }
+            }
+            if (pinEdit) pinCancel();
+        });
+
+
+        // ==========================================
+        // 11. শেয়ার্ড হেল্পার
+        // ==========================================
+        let quickFilter = 'all';
+        let nearMode = false;
+        let userPos = null;
+        let userMarker = null;
+        const DEFAULT_WA_MESSAGE = 'আসসালামু আলাইকুম, সালাম এন্টারপ্রাইজ থেকে বলছি।';
+
+        function todayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function startOfDay(ts) {
+            const d = new Date(ts);
+            d.setHours(0, 0, 0, 0);
+            return d.getTime();
+        }
+
+        function fmtMoney(n) {
+            return '৳' + toBn(Math.round(Math.abs(n)).toLocaleString('en-IN'));
+        }
+
+        function fmtDate(ts) {
+            const d = new Date(ts);
+            return `${toBn(d.getDate())}/${toBn(d.getMonth() + 1)}/${toBn(d.getFullYear())}`;
+        }
+
+        function normalizePhone(raw) {
+            let d = bnToEn(raw).replace(/\D/g, '');
+            if (d.startsWith('880')) d = d.slice(2);
+            if (d.length === 10 && d.startsWith('1')) d = '0' + d;
+            return d.length >= 6 ? d : null;
+        }
+
+        function makeFullAddress(area, route) {
+            return area === route ? `${area}, গৌরনদী, বরিশাল` : `${area} (${route}), বরিশাল`;
+        }
+
+        function applyShopEdit(copy, e) {
+            if (e.name) copy.name = e.name;
+            if (typeof e.owner === 'string') copy.owner = e.owner || 'তথ্য নেই';
+            if (e.phone) { copy.phone = e.phone; copy.dialPhone = '+88' + e.phone; }
+            if (e.area) {
+                copy.area = e.area;
+                copy.route = e.route || e.area;
+                copy.fullAddress = makeFullAddress(copy.area, copy.route);
+            }
+            if (isFinite(e.lat) && isFinite(e.lng)) { copy.lat = e.lat; copy.lng = e.lng; }
+        }
+
+        function haversineKm(lat1, lng1, lat2, lng2) {
+            const R = 6371, rad = Math.PI / 180;
+            const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+            return 2 * R * Math.asin(Math.sqrt(a));
+        }
+
+        function fmtDistance(km) {
+            if (km < 1) return `${toBn(Math.max(10, Math.round(km * 1000 / 10) * 10))} মিটার`;
+            return `${toBn(km.toFixed(1))} কিমি`;
+        }
+
+        function downloadFile(name, mime, content) {
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+        }
+
+        function badgeSpan(n, color, id) {
+            return `<span ${id ? `id="${id}"` : ''} class="${n ? '' : 'hidden'} absolute -top-1.5 -right-1 ${color} text-white text-[9px] font-bold min-w-[16px] h-4 px-1 text-center leading-4 rounded-full">${n ? toBn(n) : ''}</span>`;
+        }
+
+        function cardActionBtn(onclick, icon, label, tone, badge, title) {
+            return `<button onclick="${onclick}" title="${title || ''}" class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border text-[10px] font-semibold transition ${tone}">
+                <i class="${icon} text-sm"></i><span class="leading-tight">${label}</span>${badge || ''}
+            </button>`;
+        }
+
+        // ==========================================
+        // 12. ভিজিট চিহ্ন
+        // ==========================================
+        function lastVisitTs(id) {
+            const a = store.visits[id];
+            return a && a.length ? Math.max(...a) : 0;
+        }
+
+        function visitedToday(id) {
+            const t = lastVisitTs(id);
+            return !!t && startOfDay(t) === startOfDay(Date.now());
+        }
+
+        function daysSinceVisit(id) {
+            const t = lastVisitTs(id);
+            if (!t) return null;
+            return Math.round((startOfDay(Date.now()) - startOfDay(t)) / DAY_MS);
+        }
+
+        function toggleVisit(id) {
+            const arr = store.visits[id] || [];
+            if (visitedToday(id)) {
+                const sod = startOfDay(Date.now());
+                store.visits[id] = arr.filter(t => startOfDay(t) < sod);
+            } else {
+                arr.push(Date.now());
+                store.visits[id] = arr.slice(-30);
+            }
+            if (!store.visits[id].length) delete store.visits[id];
+            saveStore();
+            refreshShops();
+        }
+
+        function visitStatusHTML(id) {
+            const d = daysSinceVisit(id);
+            let cls, text;
+            if (d === null) { cls = 'text-slate-400'; text = 'কখনো ভিজিট হয়নি'; }
+            else if (d === 0) { cls = 'text-emerald-600 font-semibold'; text = 'আজ ভিজিট হয়েছে'; }
+            else {
+                cls = d >= 14 ? 'text-red-500 font-semibold' : d >= 7 ? 'text-amber-600 font-semibold' : 'text-slate-500';
+                text = `শেষ ভিজিট ${toBn(d)} দিন আগে`;
+            }
+            return `<span class="${cls}"><i class="fa-regular fa-calendar-check mr-1"></i>${text}</span>`;
+        }
+
+        // ==========================================
+        // 13. বাকি / পাওনার হিসাব
+        // ==========================================
+        let duesShopId = null;
+        let duesType = 'baki';
+
+        function dueBalance(id) {
+            const b = (store.dues[id] || []).reduce((t, e) => t + (e.type === 'joma' ? -e.amount : e.amount), 0);
+            return Math.round(b * 100) / 100;
+        }
+
+        function balanceChipHTML(id) {
+            const b = dueBalance(id);
+            if (!b) return '';
+            return b > 0
+                ? `<span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 font-bold">বাকি ${fmtMoney(b)}</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">অগ্রিম ${fmtMoney(b)}</span>`;
+        }
+
+        function openDuesModal(id) {
+            const shop = allShops.find(s => s.id === id);
+            if (!shop) return;
+            duesShopId = id;
+            duesType = 'baki';
+            document.getElementById('dv_shopName').textContent = `#${shop.serial} · ${shop.name} · ${shop.area}`;
+            document.getElementById('dv_amount').value = '';
+            document.getElementById('dv_note').value = '';
+            renderDues();
+            document.getElementById('duesModal').classList.remove('hidden');
+        }
+
+        function closeDuesModal() {
+            document.getElementById('duesModal').classList.add('hidden');
+            duesShopId = null;
+        }
+
+        function setDuesType(t) {
+            duesType = t;
+            renderDuesTypeButtons();
+        }
+
+        function renderDuesTypeButtons() {
+            const base = 'px-3 py-2 rounded-xl text-sm font-bold border transition ';
+            const b = document.getElementById('dv_t_baki'), j = document.getElementById('dv_t_joma');
+            b.innerHTML = '<i class="fa-solid fa-arrow-up mr-1"></i>বাকি (মাল দিলাম)';
+            j.innerHTML = '<i class="fa-solid fa-arrow-down mr-1"></i>জমা (টাকা পেলাম)';
+            b.className = base + (duesType === 'baki' ? 'bg-red-600 border-red-600 text-white' : 'bg-white border-slate-300 text-slate-600');
+            j.className = base + (duesType === 'joma' ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-300 text-slate-600');
+        }
+
+        function renderDues() {
+            const bal = dueBalance(duesShopId);
+            const box = document.getElementById('dv_balance');
+            if (bal > 0) {
+                box.className = 'rounded-2xl p-4 text-center bg-red-50 border border-red-200';
+                box.innerHTML = `<p class="text-xs text-red-600 font-semibold">মোট বাকি</p><p class="text-3xl font-bold text-red-700 mt-1">${fmtMoney(bal)}</p>`;
+            } else if (bal < 0) {
+                box.className = 'rounded-2xl p-4 text-center bg-emerald-50 border border-emerald-200';
+                box.innerHTML = `<p class="text-xs text-emerald-600 font-semibold">অগ্রিম জমা</p><p class="text-3xl font-bold text-emerald-700 mt-1">${fmtMoney(bal)}</p>`;
+            } else {
+                box.className = 'rounded-2xl p-4 text-center bg-slate-50 border border-slate-200';
+                box.innerHTML = `<p class="text-xs text-slate-500 font-semibold">কোনো বাকি নেই</p><p class="text-3xl font-bold text-slate-600 mt-1">৳০</p>`;
+            }
+
+            document.getElementById('dv_actions').innerHTML = bal > 0 ? `
+                <button onclick="settleAllDues()" class="flex-1 px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-bold"><i class="fa-solid fa-check-double mr-1"></i>পুরো বাকি জমা</button>
+                <button onclick="duesWhatsApp()" class="flex-1 px-3 py-2 bg-green-500 hover:bg-green-600 text-white rounded-xl text-xs font-bold"><i class="fa-brands fa-whatsapp mr-1"></i>তাগাদা পাঠান</button>` : '';
+
+            const list = (store.dues[duesShopId] || []).slice().sort((a, b) => b.ts - a.ts);
+            document.getElementById('dv_list').innerHTML = list.length ? list.map(e => `
+                <div class="rounded-xl border border-slate-200 bg-white px-3 py-2 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold ${e.type === 'joma' ? 'text-emerald-600' : 'text-red-600'}">${e.type === 'joma' ? '− জমা' : '+ বাকি'} ${fmtMoney(e.amount)}</p>
+                        <p class="text-[11px] text-slate-500 truncate">${fmtDate(e.ts)}${e.note ? ' · ' + escapeHTML(e.note) : ''}</p>
+                    </div>
+                    <button onclick="deleteDueEntry('${e.id}')" class="text-xs text-red-500 hover:text-red-700 font-semibold shrink-0">মুছুন</button>
+                </div>`).join('') : '<div class="text-center text-xs text-slate-400 py-2">কোনো এন্ট্রি নেই।</div>';
+            renderDuesTypeButtons();
+        }
+
+        function pushDue(type, amount, note) {
+            if (!store.dues[duesShopId]) store.dues[duesShopId] = [];
+            store.dues[duesShopId].push({ id: 'd' + Date.now() + Math.floor(Math.random() * 1000), type, amount, note, ts: Date.now() });
+            saveStore();
+            renderDues();
+            refreshShops();
+        }
+
+        function addDueEntry() {
+            if (duesShopId === null) return;
+            const amount = parseFloat(bnToEn(document.getElementById('dv_amount').value).replace(/,/g, ''));
+            if (!(amount > 0)) { showToast('সঠিক টাকার পরিমাণ লিখুন'); return; }
+            const note = document.getElementById('dv_note').value.trim();
+            pushDue(duesType, amount, note);
+            document.getElementById('dv_amount').value = '';
+            document.getElementById('dv_note').value = '';
+            showToast(duesType === 'joma' ? 'জমা সেভ হয়েছে' : 'বাকি সেভ হয়েছে');
+        }
+
+        function settleAllDues() {
+            const bal = dueBalance(duesShopId);
+            if (bal <= 0) return;
+            if (!confirm(`${fmtMoney(bal)} পুরো জমা হিসেবে লিখবেন?`)) return;
+            pushDue('joma', bal, 'পুরো পরিশোধ');
+            showToast('পুরো বাকি জমা হয়েছে');
+        }
+
+        function deleteDueEntry(eid) {
+            if (duesShopId === null) return;
+            if (!confirm('এই এন্ট্রি মুছে ফেলবেন?')) return;
+            const keep = (store.dues[duesShopId] || []).filter(e => e.id !== eid);
+            if (keep.length) store.dues[duesShopId] = keep; else delete store.dues[duesShopId];
+            saveStore();
+            renderDues();
+            refreshShops();
+        }
+
+        function duesWhatsApp() {
+            const shop = allShops.find(s => s.id === duesShopId);
+            const bal = dueBalance(duesShopId);
+            if (!shop || bal <= 0) return;
+            const msg = `আসসালামু আলাইকুম, ${shop.name}। সালাম এন্টারপ্রাইজের কাছে আপনার বাকি ${fmtMoney(bal)}। সুবিধামতো পরিশোধ করার অনুরোধ রইল।`;
+            window.open(waLink(shop, msg), '_blank', 'noopener');
+        }
+
+        // ==========================================
+        // 14. অর্ডার নোট
+        // ==========================================
+        let ordersShopId = null;
+
+        function pendingOrders(id) {
+            return (store.orders[id] || []).filter(o => !o.done).length;
+        }
+
+        function openOrdersModal(id) {
+            const shop = allShops.find(s => s.id === id);
+            if (!shop) return;
+            ordersShopId = id;
+            document.getElementById('od_shopName').textContent = `#${shop.serial} · ${shop.name} · ${shop.area}`;
+            document.getElementById('od_text').value = '';
+            renderOrders();
+            document.getElementById('ordersModal').classList.remove('hidden');
+        }
+
+        function closeOrdersModal() {
+            document.getElementById('ordersModal').classList.add('hidden');
+            ordersShopId = null;
+        }
+
+        function renderOrders() {
+            const list = (store.orders[ordersShopId] || []).slice().sort((a, b) => (a.done - b.done) || (b.ts - a.ts));
+            document.getElementById('od_list').innerHTML = list.length ? list.map(o => `
+                <div class="rounded-xl border ${o.done ? 'border-slate-200 bg-slate-50' : 'border-violet-200 bg-white'} px-3 py-2 flex items-center gap-2.5">
+                    <button onclick="toggleOrder('${o.id}')" class="w-6 h-6 rounded-full border-2 shrink-0 flex items-center justify-center ${o.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-violet-300 text-transparent hover:border-violet-500'}" title="${o.done ? 'আবার পেন্ডিং করুন' : 'ডেলিভারি হয়েছে'}"><i class="fa-solid fa-check text-[10px]"></i></button>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm ${o.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'} break-words">${escapeHTML(o.text)}</p>
+                        <p class="text-[11px] text-slate-400">${o.done ? 'ডেলিভারি হয়েছে' : 'পেন্ডিং'} · ${fmtDate(o.ts)}</p>
+                    </div>
+                    <button onclick="deleteOrder('${o.id}')" class="text-xs text-red-500 hover:text-red-700 font-semibold shrink-0">মুছুন</button>
+                </div>`).join('') : '<div class="text-center text-xs text-slate-400 py-4">কোনো অর্ডার নোট নেই।</div>';
+        }
+
+        function addOrder() {
+            if (ordersShopId === null) return;
+            const text = document.getElementById('od_text').value.trim();
+            if (!text) { showToast('কী মাল চেয়েছে লিখুন'); return; }
+            if (!store.orders[ordersShopId]) store.orders[ordersShopId] = [];
+            store.orders[ordersShopId].push({ id: 'o' + Date.now() + Math.floor(Math.random() * 1000), text, done: false, ts: Date.now() });
+            saveStore();
+            document.getElementById('od_text').value = '';
+            renderOrders();
+            refreshShops();
+            showToast('অর্ডার নোট যোগ হয়েছে');
+        }
+
+        function toggleOrder(oid) {
+            const o = (store.orders[ordersShopId] || []).find(x => x.id === oid);
+            if (!o) return;
+            o.done = !o.done;
+            saveStore();
+            renderOrders();
+            refreshShops();
+        }
+
+        function deleteOrder(oid) {
+            if (!confirm('এই অর্ডার নোট মুছে ফেলবেন?')) return;
+            const keep = (store.orders[ordersShopId] || []).filter(o => o.id !== oid);
+            if (keep.length) store.orders[ordersShopId] = keep; else delete store.orders[ordersShopId];
+            saveStore();
+            renderOrders();
+            refreshShops();
+        }
+
+        // ==========================================
+        // 15. দোকানের তথ্য এডিট
+        // ==========================================
+        let editShopId = null;
+
+        function openEditShopModal(id) {
+            const s = allShops.find(x => x.id === id);
+            if (!s) return;
+            editShopId = id;
+            document.getElementById('es_name').value = s.name;
+            document.getElementById('es_owner').value = s.owner === 'তথ্য নেই' ? '' : s.owner;
+            document.getElementById('es_phone').value = s.phone;
+            document.getElementById('es_area').value = s.area;
+            document.getElementById('es_reset').classList.toggle('hidden', !(s.edited && !s.isCustom));
+            document.getElementById('es_delete').classList.toggle('hidden', !s.isCustom);
+            document.getElementById('editShopModal').classList.remove('hidden');
+        }
+
+        function closeEditShopModal() {
+            document.getElementById('editShopModal').classList.add('hidden');
+            editShopId = null;
+        }
+
+        function saveShopEdit() {
+            const s = allShops.find(x => x.id === editShopId);
+            if (!s) return;
+            const name = document.getElementById('es_name').value.trim();
+            const owner = document.getElementById('es_owner').value.trim();
+            const phone = normalizePhone(document.getElementById('es_phone').value);
+            const areaRaw = document.getElementById('es_area').value.trim();
+
+            if (!name) { showToast('দোকানের নাম লিখুন'); return; }
+            if (!phone) { showToast('সঠিক ফোন নাম্বার দিন'); return; }
+            if (!areaRaw) { showToast('এলাকা / ঠিকানা লিখুন'); return; }
+            if (allShops.some(x => x.id !== editShopId && x.phone === phone) &&
+                !confirm('এই নাম্বারে আরেকটি দোকান আছে। তবুও সেভ করবেন?')) return;
+
+            const existing = allShops.find(x => x.area.toLowerCase() === areaRaw.toLowerCase());
+            const area = existing ? existing.area : normalizeAreaName(areaRaw);
+            const route = existing ? existing.route : area;
+            const areaChanged = area !== s.area;
+
+            let lat = null, lng = null;
+            if (areaChanged && !s.verified) {
+                const base = getCoordForArea(area, route);
+                const angle = Math.random() * Math.PI * 2;
+                const radius = 0.0004 + Math.random() * 0.002;
+                lat = base[0] + Math.cos(angle) * radius;
+                lng = base[1] + Math.sin(angle) * radius;
+            }
+
+            if (s.isCustom) {
+                const c = store.custom.find(x => x.id === editShopId);
+                if (c) {
+                    Object.assign(c, { name, owner: owner || 'তথ্য নেই', phone, dialPhone: '+88' + phone, area, route, fullAddress: makeFullAddress(area, route) });
+                    if (lat !== null) { c.lat = lat; c.lng = lng; }
+                }
+            } else {
+                const prev = store.edits[editShopId];
+                const e = { name, owner: owner || 'তথ্য নেই', phone, area, route };
+                if (lat !== null) { e.lat = lat; e.lng = lng; }
+                else if (prev && isFinite(prev.lat)) { e.lat = prev.lat; e.lng = prev.lng; }
+                const orig = baseShops.find(b => b.id === editShopId);
+                if (orig && area === orig.area) { delete e.lat; delete e.lng; }
+                store.edits[editShopId] = e;
+            }
+
+            saveStore();
+            const id = editShopId;
+            closeEditShopModal();
+            if (areaChanged) document.getElementById('areaFilter').value = 'ALL';
+            refreshShops();
+            showToast('তথ্য সেভ হয়েছে');
+            setTimeout(() => {
+                const card = document.getElementById(`shop-card-${id}`);
+                if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 200);
+        }
+
+        function resetShopEdit() {
+            if (editShopId === null) return;
+            if (!confirm('এডিট করা তথ্য বাদ দিয়ে মূল তথ্যে ফিরবেন?')) return;
+            delete store.edits[editShopId];
+            saveStore();
+            closeEditShopModal();
+            refreshShops();
+            showToast('মূল তথ্যে ফিরেছে');
+        }
+
+        function deleteFromEdit() {
+            const id = editShopId;
+            closeEditShopModal();
+            deleteCustomShop(id);
+        }
+
+        // ==========================================
+        // 16. রুট ফিল্টার, কুইক ফিল্টার ও সারাংশ
+        // ==========================================
+        function populateRouteDropdown(shops) {
+            const sel = document.getElementById('routeFilter');
+            const prev = sel.value;
+            const counts = {};
+            const order = [];
+            shops.forEach(s => {
+                if (!counts[s.route]) { counts[s.route] = 0; order.push(s.route); }
+                counts[s.route]++;
+            });
+            sel.innerHTML = '<option value="ALL">সকল রুট (আজকের রুট বেছে নিন)</option>';
+            order.forEach(r => {
+                const o = document.createElement('option');
+                o.value = r;
+                o.textContent = `${r} (${toBn(counts[r])}টি)`;
+                sel.appendChild(o);
+            });
+            sel.value = [...sel.options].some(o => o.value === prev) ? prev : 'ALL';
+        }
+
+        function setQuick(q) {
+            quickFilter = q;
+            updateChipStyles();
+            applyFilters();
+        }
+
+        function updateChipStyles() {
+            const base = 'shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition whitespace-nowrap ';
+            const on = 'bg-emerald-600 text-white border-emerald-600';
+            const off = 'bg-white text-slate-600 border-slate-300 hover:border-emerald-400';
+            ['all', 'notvisited', 'due', 'orders'].forEach(k => {
+                document.getElementById('chip-' + k).className = base + (quickFilter === k ? on : off);
+            });
+            document.getElementById('chip-near').className = base + (nearMode ? 'bg-indigo-600 text-white border-indigo-600' : off);
+        }
+
+        function updateSummary(shops) {
+            const visited = shops.filter(s => visitedToday(s.id)).length;
+            const due = shops.reduce((t, s) => t + Math.max(0, dueBalance(s.id)), 0);
+            document.getElementById('showingCountText').textContent =
+                `দেখানো: ${toBn(shops.length)}টি · আজ ভিজিট: ${toBn(visited)}/${toBn(shops.length)}`;
+            document.getElementById('summaryRight').textContent = due > 0 ? `মোট বাকি ${fmtMoney(due)}` : '';
+        }
+
+        // ==========================================
+        // 17. কাছের দোকান
+        // ==========================================
+        function clearUserMarker() {
+            if (userMarker) { map.removeLayer(userMarker); userMarker = null; }
+        }
+
+        function toggleNear() {
+            if (nearMode) {
+                nearMode = false;
+                clearUserMarker();
+                updateChipStyles();
+                applyFilters();
+                return;
+            }
+            const chip = document.getElementById('chip-near');
+            chip.disabled = true;
+            getGPS((lat, lng, acc) => {
+                chip.disabled = false;
+                userPos = { lat, lng };
+                nearMode = true;
+                clearUserMarker();
+                userMarker = L.circleMarker([lat, lng], { radius: 9, color: '#ffffff', weight: 3, fillColor: '#4f46e5', fillOpacity: 1 })
+                    .addTo(map).bindTooltip('আপনি এখানে', { direction: 'top' });
+                updateChipStyles();
+                applyFilters();
+                if (window.innerWidth >= 768) map.setView([lat, lng], 14);
+                document.getElementById('shopListContainer').scrollTop = 0;
+                showToast('কাছের দোকান আগে দেখানো হচ্ছে');
+            }, () => { chip.disabled = false; });
+        }
+
+        // ==========================================
+        // 18. হোয়াটসঅ্যাপ
+        // ==========================================
+        function waLink(shop, msg) {
+            const num = String(shop.dialPhone).replace(/\D/g, '');
+            const text = msg || store.settings.waMessage || DEFAULT_WA_MESSAGE;
+            return `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+        }
+
+        function editWaMessage() {
+            const cur = store.settings.waMessage || DEFAULT_WA_MESSAGE;
+            const v = prompt('হোয়াটসঅ্যাপে যে মেসেজ আগে থেকে লেখা থাকবে:', cur);
+            if (v === null) return;
+            store.settings.waMessage = v.trim() === DEFAULT_WA_MESSAGE ? '' : v.trim();
+            saveStore();
+            refreshShops();
+            showToast('হোয়াটসঅ্যাপ মেসেজ সেভ হয়েছে');
+        }
+
+        // ==========================================
+        // 19. মেনু: ব্যাকআপ, রিস্টোর, এক্সেল, প্রিন্ট, ডার্ক মোড
+        // ==========================================
+        function toggleMenu(e) {
+            if (e) e.stopPropagation();
+            const m = document.getElementById('menuDropdown');
+            m.classList.toggle('hidden');
+            if (!m.classList.contains('hidden')) updateMenuLabels();
+        }
+
+        function menuAction(name) {
+            document.getElementById('menuDropdown').classList.add('hidden');
+            if (name === 'backup') backupData();
+            else if (name === 'restore') document.getElementById('restoreFile').click();
+            else if (name === 'csv') exportCSV();
+            else if (name === 'print') printList();
+            else if (name === 'dark') toggleDark();
+            else if (name === 'wa') editWaMessage();
+        }
+
+        function hasUserData() {
+            return store.custom.length || Object.keys(store.overrides).length || Object.keys(store.edits).length ||
+                Object.keys(store.reviews).length || Object.keys(store.dues).length ||
+                Object.keys(store.visits).length || Object.keys(store.orders).length;
+        }
+
+        function updateMenuDot() {
+            const last = store.settings.lastBackup || 0;
+            const stale = hasUserData() && (Date.now() - last > 7 * DAY_MS);
+            document.getElementById('menuDot').classList.toggle('hidden', !stale);
+        }
+
+        function updateMenuLabels() {
+            const last = store.settings.lastBackup || 0;
+            document.getElementById('menuBackupInfo').textContent = last
+                ? `শেষ ব্যাকআপ: ${fmtDate(last)}`
+                : 'এখনো ব্যাকআপ নেওয়া হয়নি';
+            document.getElementById('menuDarkText').textContent = store.settings.dark ? 'ডার্ক মোড বন্ধ করুন' : 'ডার্ক মোড চালু করুন';
+            document.getElementById('menuDarkIcon').className = store.settings.dark ? 'fa-solid fa-sun w-4 text-amber-500' : 'fa-solid fa-moon w-4 text-indigo-500';
+        }
+
+        function backupData() {
+            store.settings.lastBackup = Date.now();
+            saveStore();
+            const payload = { app: 'salam-enterprise-torki', version: 2, exportedAt: new Date().toISOString(), data: store };
+            downloadFile(`salam-backup-${todayKey()}.json`, 'application/json', JSON.stringify(payload));
+            updateMenuDot();
+            showToast('ব্যাকআপ ফাইল ডাউনলোড হচ্ছে');
+        }
+
+        function restoreFromFile(ev) {
+            const f = ev.target.files && ev.target.files[0];
+            ev.target.value = '';
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const p = JSON.parse(reader.result);
+                    if (!p || p.app !== 'salam-enterprise-torki' || !p.data) throw new Error('bad');
+                    const when = p.exportedAt ? ` (${fmtDate(new Date(p.exportedAt).getTime())} তারিখের)` : '';
+                    if (!confirm(`এই ব্যাকআপ${when} রিস্টোর করলে এই ফোনের বর্তমান পিন, দোকান, রিভিউ, বাকি, ভিজিট ও অর্ডারের ডেটার জায়গায় ব্যাকআপের ডেটা বসবে। এগিয়ে যাবেন?`)) return;
+                    applyStoreData(p.data);
+                    saveStore();
+                    applyTheme();
+                    refreshShops();
+                    updateMenuDot();
+                    showToast('ব্যাকআপ রিস্টোর হয়েছে');
+                } catch (e) {
+                    showToast('এটি সঠিক ব্যাকআপ ফাইল নয়');
+                }
+            };
+            reader.readAsText(f);
+        }
+
+        function csvCell(v) {
+            return '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"';
+        }
+
+        function exportCSV() {
+            if (!filteredShops.length) { showToast('তালিকায় কোনো দোকান নেই'); return; }
+            const rows = [['সিরিয়াল', 'দোকানের নাম', 'মালিক', 'ফোন', 'এলাকা', 'রুট', 'বাকি (টাকা)', 'শেষ ভিজিট', 'পেন্ডিং অর্ডার', 'লোকেশন ভেরিফায়েড', 'Latitude', 'Longitude']];
+            filteredShops.forEach(s => {
+                const t = lastVisitTs(s.id);
+                const pend = (store.orders[s.id] || []).filter(o => !o.done).map(o => o.text).join(' | ');
+                rows.push([
+                    s.serial, s.name, s.owner, `="${s.phone}"`, s.area, s.route,
+                    dueBalance(s.id), t ? new Date(t).toISOString().slice(0, 10) : '', pend,
+                    s.verified ? 'হ্যাঁ' : 'না', s.lat.toFixed(6), s.lng.toFixed(6)
+                ]);
+            });
+            const csv = '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+            downloadFile(`salam-shops-${todayKey()}.csv`, 'text/csv;charset=utf-8', csv);
+            showToast(`${toBn(filteredShops.length)}টি দোকানের এক্সেল ফাইল ডাউনলোড হচ্ছে`);
+        }
+
+        function printList() {
+            if (!filteredShops.length) { showToast('তালিকায় কোনো দোকান নেই'); return; }
+            const parts = [];
+            const r = document.getElementById('routeFilter').value;
+            const a = document.getElementById('areaFilter').value;
+            if (r !== 'ALL') parts.push('রুট: ' + r);
+            if (a !== 'ALL') parts.push('এলাকা: ' + a);
+            if (quickFilter === 'due') parts.push('শুধু বাকি আছে');
+            if (quickFilter === 'orders') parts.push('অর্ডার পেন্ডিং');
+            if (quickFilter === 'notvisited') parts.push('আজ যাওয়া হয়নি');
+            const totalDue = filteredShops.reduce((t, s) => t + Math.max(0, dueBalance(s.id)), 0);
+            const rows = filteredShops.map(s => {
+                const d = daysSinceVisit(s.id);
+                const b = dueBalance(s.id);
+                const pend = (store.orders[s.id] || []).filter(o => !o.done).map(o => o.text).join(', ');
+                return `<tr>
+                    <td>${toBn(s.serial)}</td><td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.owner)}</td>
+                    <td>${escapeHTML(s.phone)}</td><td>${escapeHTML(s.area)}</td>
+                    <td>${b > 0 ? fmtMoney(b) : ''}</td>
+                    <td>${d === null ? '' : (d === 0 ? 'আজ' : toBn(d) + ' দিন আগে')}</td>
+                    <td>${escapeHTML(pend)}</td><td style="width:22px"></td></tr>`;
+            }).join('');
+            document.getElementById('printArea').innerHTML = `
+                <h1>সালাম এন্টারপ্রাইজ — দোকান তালিকা</h1>
+                <p>তারিখ: ${fmtDate(Date.now())} · মোট ${toBn(filteredShops.length)}টি দোকান${parts.length ? ' · ' + escapeHTML(parts.join(' · ')) : ''}${totalDue > 0 ? ' · মোট বাকি ' + fmtMoney(totalDue) : ''}</p>
+                <table><thead><tr><th>#</th><th>দোকান</th><th>মালিক</th><th>ফোন</th><th>এলাকা</th><th>বাকি</th><th>শেষ ভিজিট</th><th>অর্ডার</th><th>✓</th></tr></thead><tbody>${rows}</tbody></table>`;
+            setTimeout(() => window.print(), 150);
+        }
+
+        function applyTheme() {
+            document.documentElement.classList.toggle('dark', !!store.settings.dark);
+        }
+
+        function toggleDark() {
+            store.settings.dark = !store.settings.dark;
+            saveStore();
+            applyTheme();
+        }
+
+        // Event Listeners
+        document.getElementById('searchInput').addEventListener('input', applyFilters);
+        document.getElementById('areaFilter').addEventListener('change', applyFilters);
+        document.getElementById('routeFilter').addEventListener('change', (e) => {
+            const v = e.target.value;
+            store.todayRoute = v === 'ALL' ? null : { date: todayKey(), route: v };
+            saveStore();
+            applyFilters();
+        });
+        document.getElementById('od_text').addEventListener('keydown', (e) => { if (e.key === 'Enter') addOrder(); });
+        document.getElementById('dv_amount').addEventListener('keydown', (e) => { if (e.key === 'Enter') addDueEntry(); });
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#menuWrap')) document.getElementById('menuDropdown').classList.add('hidden');
+        });
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 768) {
+                document.getElementById('listSection').classList.remove('hidden');
+                document.getElementById('mapSection').classList.remove('hidden');
+                if (map) map.invalidateSize();
+            } else {
+                if (isMobileMapVisible) {
+                    document.getElementById('listSection').classList.add('hidden');
+                    document.getElementById('mapSection').classList.remove('hidden');
+                } else {
+                    document.getElementById('mapSection').classList.add('hidden');
+                    document.getElementById('listSection').classList.remove('hidden');
+                }
+            }
+        });
+
+        // Boot Application on Window Load
+        window.onload = function() {
+            initMap();
+            loadStore();
+            applyTheme();
+            purgeExpiredReviews();
+            baseShops = parseShopData(rawTSVData);
+            allShops = buildShops();
+            filteredShops = [...allShops];
+            populateAreaDropdown(allShops);
+            populateRouteDropdown(allShops);
+            if (store.todayRoute && store.todayRoute.date === todayKey()) {
+                const rs = document.getElementById('routeFilter');
+                if ([...rs.options].some(o => o.value === store.todayRoute.route)) rs.value = store.todayRoute.route;
+            }
+            fillAreaDatalist();
+            updateChipStyles();
+            applyFilters();
+            fitAllMarkers();
+            updateMenuDot();
+
+            // পিন বসানোর সময় ম্যাপে ট্যাপ করলে পিন সরে আসবে
+            map.on('click', (e) => {
+                if (pinEdit) {
+                    pinEdit.marker.setLatLng(e.latlng);
+                    updatePinCoordText();
+                }
+            });
+
+            // প্রতি ১০ মিনিটে মেয়াদ-উত্তীর্ণ রিভিউ মুছে ফেলা
+            setInterval(() => {
+                if (purgeExpiredReviews()) {
+                    allShops.forEach(s => updateReviewBadge(s.id));
+                    if (reviewShopId !== null && !document.getElementById('reviewModal').classList.contains('hidden')) renderReviewList();
+                }
+            }, 10 * 60 * 1000);
+        };
+    </script>
+</body>
+</html>
